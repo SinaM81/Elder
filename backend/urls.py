@@ -7,6 +7,11 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/accounts/', include('accounts.urls')),
+    path('api/diet/', include('diet.urls')),
+    path('api/reminiscence/', include('reminiscence.urls')),
+    path('api/mood/', include('mood.urls')),
+    path('api/articles/', include('articles.urls')),
+     path('api/psychological-tests/', include('psychological_tests.urls')),
 ]
 
 if settings.DEBUG:
