@@ -11,7 +11,9 @@ urlpatterns = [
     path('api/reminiscence/', include('reminiscence.urls')),
     path('api/mood/', include('mood.urls')),
     path('api/articles/', include('articles.urls')),
-     path('api/psychological-tests/', include('psychological_tests.urls')),
+     path('api/psychological/', include('psychological.urls')),
+     path('api/games/', include('games.urls')),
+
 ]
 
 if settings.DEBUG:
