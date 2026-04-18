@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* تم آبی/سفید - پیش‌فرض */
+  --color-primary: #4A90E2;
+  --color-primary-dark: #2E5C8A;
+  --color-primary-light: #7AB8F5;
+  --color-secondary: #7CB342;
+  --color-background: #FFFFFF;
+  --color-background-soft: #F5F7FA;
+  --color-text: #2C3E50;
+  --color-text-light: #7F8C8D;
+  --color-border: #E0E6ED;
+  --color-success: #27AE60;
+  --color-warning: #F39C12;
+  --color-danger: #E74C3C;
+
+  /* فونت سایز مناسب سالمندان */
+  --font-size-sm: 16px;
+  --font-size-base: 18px;
+  --font-size-lg: 22px;
+  --font-size-xl: 28px;
+  --font-size-2xl: 36px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-size-base);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Vazirmatn', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  line-height: 1.8;
+  direction: rtl;
+}
+
+/* دکمه‌های بزرگ و واضح برای سالمندان */
+.btn {
+  @apply px-6 py-3 rounded-xl text-lg font-bold transition-all duration-200 cursor-pointer;
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.btn-primary {
+  @apply bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-dark)];
+}
+
+.btn-secondary {
+  @apply bg-[var(--color-secondary)] text-white hover:opacity-90;
+}
+
+.btn-outline {
+  @apply border-2 border-[var(--color-primary)] text-[var(--color-primary)] bg-transparent hover:bg-[var(--color-primary)] hover:text-white;
+}
+
+/* کارت‌ها */
+.card {
+  @apply bg-white rounded-2xl p-6 shadow-md border border-[var(--color-border)] transition-all duration-200 hover:shadow-lg;
+}
+
+/* فوکوس واضح برای دسترسی‌پذیری */
+*:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* اسکرول‌بار زیبا */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-light);
+  border-radius: 5px;
+}
