@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-    "./public/index.html"
-  ],
+  content: ['./src/**/*.{js,jsx,ts,tsx}', './public/index.html'],
   theme: {
     extend: {
       colors: {
@@ -19,18 +16,17 @@ module.exports = {
         background: {
           DEFAULT: '#FFFFFF',
           cream: '#FFF8E1',
-        }
+        },
       },
       fontSize: {
-        'base': '18px',
-        'large': '24px',
-        'xlarge': '32px',
+        base: '18px',
+        large: '24px',
+        xlarge: '32px',
       },
       fontFamily: {
         vazir: ['Vazirmatn', 'sans-serif'],
-      }
+      },
     },
   },
   plugins: [],
 }
-

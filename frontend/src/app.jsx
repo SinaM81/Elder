@@ -1,11 +1,12 @@
-import { Routes, Route } from 'react-router-dom';
-import Layout from './component/Layout';
-import Home from './Pages/Home';
-import Mood from './Pages/Mood';
-import Tests from './Pages/Tests';
-import Articles from './Pages/Aricles';
-import Games from './Pages/Games';
-import Login from './Pages/Login';
+import { Routes, Route } from 'react-router-dom'
+import Layout from './component/Layout'
+import Home from './Pages/Home'
+import Mood from './Pages/Mood'
+import Tests from './Pages/Tests'
+import Articles from './Pages/Aricles'
+import Games from './Pages/Games'
+import Login from './Pages/Login'
+import Register from './Pages/Register'
 
 export default function App() {
   return (
@@ -17,7 +18,8 @@ export default function App() {
         <Route path="/articles" element={<Articles />} />
         <Route path="/games" element={<Games />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Routes>
     </Layout>
-  );
+  )
 }

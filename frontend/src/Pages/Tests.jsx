@@ -1,3 +1,1 @@
-export default function Tests(){
-
-}
+export default function Tests() {}

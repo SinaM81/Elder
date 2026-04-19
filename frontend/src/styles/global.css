@@ -4,18 +4,18 @@
 
 :root {
   /* تم آبی/سفید - پیش‌فرض */
-  --color-primary: #4A90E2;
-  --color-primary-dark: #2E5C8A;
-  --color-primary-light: #7AB8F5;
-  --color-secondary: #7CB342;
-  --color-background: #FFFFFF;
-  --color-background-soft: #F5F7FA;
-  --color-text: #2C3E50;
-  --color-text-light: #7F8C8D;
-  --color-border: #E0E6ED;
-  --color-success: #27AE60;
-  --color-warning: #F39C12;
-  --color-danger: #E74C3C;
+  --color-primary: #4a90e2;
+  --color-primary-dark: #2e5c8a;
+  --color-primary-light: #7ab8f5;
+  --color-secondary: #7cb342;
+  --color-background: #ffffff;
+  --color-background-soft: #f5f7fa;
+  --color-text: #2c3e50;
+  --color-text-light: #7f8c8d;
+  --color-border: #e0e6ed;
+  --color-success: #27ae60;
+  --color-warning: #f39c12;
+  --color-danger: #e74c3c;
 
   /* فونت سایز مناسب سالمندان */
   --font-size-sm: 16px;

@@ -1,22 +1,19 @@
-import { useState } from 'react';
-import MoodForm from '../component/mood/MoodForm';
-import MoodHistory from '../component/mood/MoodHistory.jsx';
-
+import { useState } from 'react'
+import MoodForm from '../component/mood/MoodForm'
+import MoodHistory from '../component/mood/MoodHistory.jsx'
 
 export default function Mood() {
-  const [activeTab, setActiveTab] = useState('form');
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [activeTab, setActiveTab] = useState('form')
+  const [refreshKey, setRefreshKey] = useState(0)
 
   const handleSuccess = () => {
-    setRefreshKey((prev) => prev + 1);
-    setActiveTab('history');
-  };
+    setRefreshKey(prev => prev + 1)
+    setActiveTab('history')
+  }
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8" dir="rtl">
-      <h2 className="text-3xl font-bold text-[var(--color-text)] mb-2">
-        📝 ثبت حال روزانه
-      </h2>
+      <h2 className="text-3xl font-bold text-[var(--color-text)] mb-2">📝 ثبت حال روزانه</h2>
       <p className="text-[var(--color-text-light)] mb-8 text-lg">
         هر روز حالتان را ثبت کنید تا روند سلامت روانتان را ببینید
       </p>
@@ -49,5 +46,5 @@ export default function Mood() {
       {activeTab === 'form' && <MoodForm onSuccess={handleSuccess} />}
       {activeTab === 'history' && <MoodHistory key={refreshKey} />}
     </div>
-  );
+  )
 }

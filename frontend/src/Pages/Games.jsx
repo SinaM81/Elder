@@ -1,3 +1,1 @@
-export default function Games(){
-
-}
+export default function Games() {}
