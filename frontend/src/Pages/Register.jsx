@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import authService from '../Services/authservice'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -51,7 +52,7 @@ export default function Register() {
 
     setLoading(true)
     try {
-      await Register(formData)
+      await authService.register(formData)
       navigate('/login', { state: { message: 'ثبت‌نام با موفقیت انجام شد. لطفاً وارد شوید.' } })
     } catch (err) {
       console.error('Registration error:', err.response?.data)

@@ -2,7 +2,7 @@ import api from './api'
 
 const moodService = {
   // لیست ثبت‌های حال
-  getEntries: () => api.get('/mood/entries/'),
+  getEntries: (params = {}) => api.get('/mood/entries/', {params}),
 
   // جزئیات یک ثبت
   getEntry: id => api.get(`/mood/entries/${id}/`),

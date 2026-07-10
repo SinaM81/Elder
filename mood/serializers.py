@@ -1,6 +1,8 @@
+from django.db import transaction
+from django.utils import timezone
 from rest_framework import serializers
-from .models import MoodEntry, Activity, ThoughtRecord, WeeklySummary
 
+from .models import MoodEntry, Activity, ThoughtRecord, WeeklySummary
 
 class ActivitySerializer(serializers.ModelSerializer):
     category_display = serializers.CharField(source='get_category_display', read_only=True)
@@ -38,41 +40,93 @@ class MoodEntryDetailSerializer(serializers.ModelSerializer):
 
 class MoodEntryCreateSerializer(serializers.ModelSerializer):
     activity_ids = serializers.ListField(
-        child=serializers.IntegerField(),
+        child=serializers.IntegerField(min_value=1),
         write_only=True,
-        required=False
+        required=False,
+        allow_empty=True,
     )
 
     class Meta:
         model = MoodEntry
         fields = [
-            'mood_score', 'note', 'activity_ids',
-            'sleep_quality', 'energy_level', 'anxiety_level', 'date'
+            'mood_score',
+            'note',
+            'activity_ids',
+            'sleep_quality',
+            'energy_level',
+            'anxiety_level',
+            'date',
         ]
 
     def validate_date(self, value):
-        from django.utils import timezone
-        if value > timezone.now().date():
-            raise serializers.ValidationError('نمی‌توانید برای آینده ثبت کنید.')
+        if value > timezone.localdate():
+            raise serializers.ValidationError(
+                'نمی‌توانید برای آینده ثبت کنید.'
+            )
+
         return value
 
+    def validate_activity_ids(self, value):
+        unique_ids = list(dict.fromkeys(value))
+
+        existing_ids = set(
+            Activity.objects.filter(
+                id__in=unique_ids,
+                is_default=True,
+            ).values_list('id', flat=True)
+        )
+
+        invalid_ids = [
+            activity_id
+            for activity_id in unique_ids
+            if activity_id not in existing_ids
+        ]
+
+        if invalid_ids:
+            raise serializers.ValidationError(
+                f'فعالیت‌های نامعتبر: {invalid_ids}'
+            )
+
+        return unique_ids
+
+    @transaction.atomic
     def create(self, validated_data):
-        activity_ids = validated_data.pop('activity_ids', [])
         user = self.context['request'].user
-        mood_entry = MoodEntry.objects.create(user=user, **validated_data)
-        if activity_ids:
-            activities = Activity.objects.filter(id__in=activity_ids)
-            mood_entry.activities.set(activities)
+        activity_ids = validated_data.pop('activity_ids', [])
+        entry_date = validated_data.pop('date')
+
+        mood_entry, created = MoodEntry.objects.update_or_create(
+            user=user,
+            date=entry_date,
+            defaults=validated_data,
+        )
+
+        activities = Activity.objects.filter(
+            id__in=activity_ids,
+            is_default=True,
+        )
+        mood_entry.activities.set(activities)
+
+        self.was_created = created
+
         return mood_entry
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         activity_ids = validated_data.pop('activity_ids', None)
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
+
+        for attribute, value in validated_data.items():
+            setattr(instance, attribute, value)
+
         instance.save()
+
         if activity_ids is not None:
-            activities = Activity.objects.filter(id__in=activity_ids)
+            activities = Activity.objects.filter(
+                id__in=activity_ids,
+                is_default=True,
+            )
             instance.activities.set(activities)
+
         return instance
 
 
