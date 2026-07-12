@@ -7,6 +7,8 @@ import Articles from './Pages/Aricles'
 import Games from './Pages/Games'
 import Login from './Pages/Login'
 import Register from './Pages/Register'
+import ArticleCategory from './Pages/ArticleCategory'
+import ArticleDetail from './Pages/ArticleDetail'
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
         <Route path="/mood" element={<Mood />} />
         <Route path="/tests" element={<Tests />} />
         <Route path="/articles" element={<Articles />} />
+        <Route path="/articles/category/:slug" element={<ArticleCategory />} />
+        <Route path="/articles/:slug" element={<ArticleDetail />} />
         <Route path="/games" element={<Games />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

@@ -1,50 +1,123 @@
+// src/Services/api.js
+
 import axios from 'axios'
 
+const API_BASE_URL = 'http://localhost:8000/api'
+
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 })
 
-api.interceptors.request.use(config => {
-  const token = localStorage.getItem('access_token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
+const refreshClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 })
 
-// اگه توکن منقضی شد، خودکار refresh کنه
-api.interceptors.response.use(
-  response => response,
-  async error => {
-    const originalRequest = error.config
+let refreshPromise = null
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true
-      const refreshToken = localStorage.getItem('refresh_token')
+api.interceptors.request.use(
+  config => {
+    const accessToken = localStorage.getItem('access_token')
 
-      if (refreshToken) {
-        try {
-          const res = await axios.post('http://localhost:8000/api/accounts/token/refresh/', {
-            refresh: refreshToken,
-          })
-          localStorage.setItem('access_token', res.data.access)
-          originalRequest.headers.Authorization = `Bearer ${res.data.access}`
-          return api(originalRequest)
-        } catch {
-          localStorage.removeItem('access_token')
-          localStorage.removeItem('refresh_token')
-          window.location.href = '/login'
-        }
-      } else {
-        window.location.href = '/login'
-      }
+    if (accessToken) {
+      config.headers = config.headers || {}
+      config.headers.Authorization = `Bearer ${accessToken}`
     }
 
-    return Promise.reject(error)
+    return config
+  },
+  error => Promise.reject(error)
+)
+
+api.interceptors.response.use(
+  response => response,
+
+  async error => {
+    const originalRequest = error.config
+    const status = error.response?.status
+
+    if (!originalRequest || status !== 401) {
+      return Promise.reject(error)
+    }
+
+    // جلوگیری از refresh شدن مجدد خود endpoint مربوط به refresh
+    if (originalRequest.url?.includes('/accounts/token/refresh/')) {
+      clearTokensAndRedirect()
+      return Promise.reject(error)
+    }
+
+    // این درخواست قبلاً retry شده است
+    if (originalRequest._retry) {
+      clearTokensAndRedirect()
+      return Promise.reject(error)
+    }
+
+    const refreshToken = localStorage.getItem('refresh_token')
+
+    if (!refreshToken) {
+      clearTokensAndRedirect()
+      return Promise.reject(error)
+    }
+
+    originalRequest._retry = true
+
+    try {
+      // اگر چند درخواست هم‌زمان 401 بگیرند،
+      // فقط یک درخواست refresh ارسال می‌شود.
+      if (!refreshPromise) {
+        refreshPromise = refreshClient
+          .post('/accounts/token/refresh/', {
+            refresh: refreshToken,
+          })
+          .then(response => {
+            const newAccessToken = response.data.access
+
+            if (!newAccessToken) {
+              throw new Error('Access token was not returned.')
+            }
+
+            localStorage.setItem('access_token', newAccessToken)
+
+            // در صورت فعال بودن ROTATE_REFRESH_TOKENS در Django
+            if (response.data.refresh) {
+              localStorage.setItem(
+                'refresh_token',
+                response.data.refresh
+              )
+            }
+
+            return newAccessToken
+          })
+          .finally(() => {
+            refreshPromise = null
+          })
+      }
+
+      const newAccessToken = await refreshPromise
+
+      originalRequest.headers = originalRequest.headers || {}
+      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
+
+      return api(originalRequest)
+    } catch (refreshError) {
+      clearTokensAndRedirect()
+      return Promise.reject(refreshError)
+    }
   }
 )
+
+function clearTokensAndRedirect() {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+
+  if (window.location.pathname !== '/login') {
+    window.location.replace('/login')
+  }
+}
 
 export default api
