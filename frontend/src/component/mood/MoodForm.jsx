@@ -196,7 +196,7 @@ export default function MoodForm({ onSuccess }) {
     setError('')
 
     const payload = Object.fromEntries(
-      Object.entries(formData).filter(([, value]) => value !== null),
+      Object.entries(formData).filter(([, value]) => value !== null)
     )
 
     try {
@@ -218,7 +218,7 @@ export default function MoodForm({ onSuccess }) {
 
       if (requestError.response?.status === 500) {
         setError(
-          'خطای داخلی سرور رخ داد. احتمالاً برای این تاریخ قبلاً حال ثبت شده یا تنظیمات مدل و Serializer مشکل دارد.',
+          'خطای داخلی سرور رخ داد. احتمالاً برای این تاریخ قبلاً حال ثبت شده یا تنظیمات مدل و Serializer مشکل دارد.'
         )
       } else {
         setError(getApiErrorMessage(requestError))
@@ -229,32 +229,31 @@ export default function MoodForm({ onSuccess }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-8">
-      <div className="flex items-center gap-2 mb-8">
-        {[1, 2, 3].map(stepNumber => (
-          <div
-            key={stepNumber}
-            className="flex-1 flex items-center gap-2"
-          >
-            <div
-              className={`h-2 flex-1 rounded-full transition-all ${
-                step >= stepNumber
-                  ? 'bg-[var(--color-primary)]'
-                  : 'bg-gray-200'
-              }`}
-            />
-          </div>
-        ))}
+    <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-md sm:shadow-lg p-4 sm:p-6 md:p-8">
+      <div className="mb-6 sm:mb-8">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {[1, 2, 3].map(stepNumber => (
+            <div key={stepNumber} className="flex-1 flex items-center">
+              <div
+                className={`h-2 flex-1 rounded-full transition-all ${
+                  step >= stepNumber ? 'bg-[var(--color-primary)]' : 'bg-gray-200'
+                }`}
+              />
+            </div>
+          ))}
+        </div>
 
-        <span className="text-sm text-[var(--color-text-light)] mr-2">
-          مرحله {step} از ۳
-        </span>
+        <div className="mt-3 text-center sm:text-right">
+          <span className="text-xs sm:text-sm text-[var(--color-text-light)]">
+            مرحله {step} از ۳
+          </span>
+        </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-lg whitespace-pre-line"
+          className="bg-red-50 border border-red-200 text-red-700 px-3 py-3 sm:px-4 rounded-xl mb-5 sm:mb-6 text-sm sm:text-base leading-7 whitespace-pre-line"
         >
           {error}
         </div>
@@ -262,37 +261,37 @@ export default function MoodForm({ onSuccess }) {
 
       {step === 1 && (
         <div>
-          <h3 className="text-xl font-bold text-[var(--color-text)] mb-6">
+          <h3 className="text-lg sm:text-xl font-bold text-[var(--color-text)] mb-5 sm:mb-6 text-center sm:text-right">
             امروز حالتان چطور است؟
           </h3>
 
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
             {MOOD_OPTIONS.map(mood => (
               <button
                 key={mood.score}
                 type="button"
                 onClick={() => handleMoodSelect(mood.score)}
                 aria-pressed={formData.mood_score === mood.score}
-                className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all hover:scale-105 ${
+                className={`flex flex-col items-center justify-center gap-2 min-h-28 sm:min-h-32 p-3 sm:p-4 rounded-2xl border-2 transition-all active:scale-95 sm:hover:scale-105 ${
                   formData.mood_score === mood.score
                     ? 'border-[var(--color-primary)] bg-[var(--color-primary-light)] shadow-md'
                     : 'border-gray-200 hover:border-[var(--color-primary)]'
                 }`}
               >
-                <span className="text-5xl">{mood.emoji}</span>
-                <span className="text-base font-bold text-[var(--color-text)]">
+                <span className="text-4xl sm:text-5xl">{mood.emoji}</span>
+                <span className="text-sm sm:text-base font-bold text-[var(--color-text)]">
                   {mood.label}
                 </span>
               </button>
             ))}
           </div>
 
-          <div className="mb-6">
-            <span className="block text-lg font-bold text-[var(--color-text)] mb-2">
+          <div className="mb-5 sm:mb-6">
+            <span className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-2">
               📅 تاریخ
             </span>
 
-            <div className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg bg-white text-right">
+            <div className="w-full px-3 py-3 sm:px-4 border-2 border-[var(--color-border)] rounded-xl text-base sm:text-lg bg-white text-right">
               {toJalali(formData.date)}
             </div>
           </div>
@@ -301,7 +300,7 @@ export default function MoodForm({ onSuccess }) {
             type="button"
             onClick={goToStepTwo}
             disabled={!formData.mood_score}
-            className="btn btn-primary w-full text-xl py-4 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-primary w-full text-base sm:text-xl py-3.5 sm:py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
           >
             مرحله بعد ←
           </button>
@@ -310,36 +309,37 @@ export default function MoodForm({ onSuccess }) {
 
       {step === 2 && (
         <div>
-          <h3 className="text-xl font-bold text-[var(--color-text)] mb-6">
+          <h3 className="text-lg sm:text-xl font-bold text-[var(--color-text)] mb-5 sm:mb-6 text-center sm:text-right">
             جزئیات بیشتر
           </h3>
 
-          <div className="mb-8">
-            <span className="block text-lg font-bold text-[var(--color-text)] mb-3">
-              🏃 فعالیت‌های امروز (اختیاری)
+          <div className="mb-6 sm:mb-8">
+            <span className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-3">
+              🏃 فعالیت‌های امروز{' '}
+              <span className="text-sm font-normal text-[var(--color-text-light)]">(اختیاری)</span>
             </span>
 
             {activitiesLoading && (
-              <p className="text-[var(--color-text-light)]">
+              <p className="text-sm sm:text-base text-[var(--color-text-light)]">
                 در حال دریافت فعالیت‌ها...
               </p>
             )}
 
             {!activitiesLoading && activities.length === 0 && (
-              <p className="text-[var(--color-text-light)]">
+              <p className="text-sm sm:text-base text-[var(--color-text-light)]">
                 فعالیتی برای انتخاب وجود ندارد.
               </p>
             )}
 
             {!activitiesLoading && activities.length > 0 && (
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
                 {activities.map(activity => (
                   <button
                     key={activity.id}
                     type="button"
                     onClick={() => toggleActivity(activity.id)}
                     aria-pressed={formData.activity_ids.includes(activity.id)}
-                    className={`px-4 py-2 rounded-full border-2 text-base transition-all ${
+                    className={`min-h-11 px-3 py-2 sm:px-4 rounded-full border-2 text-sm sm:text-base transition-all active:scale-95 ${
                       formData.activity_ids.includes(activity.id)
                         ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                         : 'border-gray-200 hover:border-[var(--color-primary)] text-[var(--color-text)]'
@@ -389,14 +389,14 @@ export default function MoodForm({ onSuccess }) {
             }
           />
 
-          <div className="flex gap-4 mt-6">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
             <button
               type="button"
               onClick={() => {
                 setError('')
                 setStep(1)
               }}
-              className="btn flex-1 text-lg py-4 bg-gray-100 text-[var(--color-text)] hover:bg-gray-200 rounded-xl"
+              className="btn w-full sm:flex-1 text-base sm:text-lg py-3.5 sm:py-4 bg-gray-100 text-[var(--color-text)] hover:bg-gray-200 rounded-xl"
             >
               → مرحله قبل
             </button>
@@ -404,7 +404,7 @@ export default function MoodForm({ onSuccess }) {
             <button
               type="button"
               onClick={goToStepThree}
-              className="btn btn-primary flex-1 text-lg py-4"
+              className="btn btn-primary w-full sm:flex-1 text-base sm:text-lg py-3.5 sm:py-4 rounded-xl"
             >
               مرحله بعد ←
             </button>
@@ -414,16 +414,17 @@ export default function MoodForm({ onSuccess }) {
 
       {step === 3 && (
         <div>
-          <h3 className="text-xl font-bold text-[var(--color-text)] mb-6">
+          <h3 className="text-lg sm:text-xl font-bold text-[var(--color-text)] mb-5 sm:mb-6 text-center sm:text-right">
             یادداشت
           </h3>
 
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <label
               htmlFor="mood-note"
-              className="block text-lg font-bold text-[var(--color-text)] mb-2"
+              className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-2"
             >
-              📝 یادداشت (اختیاری)
+              📝 یادداشت{' '}
+              <span className="text-sm font-normal text-[var(--color-text-light)]">(اختیاری)</span>
             </label>
 
             <textarea
@@ -438,78 +439,55 @@ export default function MoodForm({ onSuccess }) {
               placeholder="هر چیزی که می‌خواهید یادداشت کنید..."
               rows={4}
               maxLength={1000}
-              className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none resize-none"
+              className="w-full px-3 py-3 sm:px-4 border-2 border-[var(--color-border)] rounded-xl text-base sm:text-lg leading-7 focus:border-[var(--color-primary)] focus:outline-none resize-none"
             />
           </div>
 
-          <div className="bg-[var(--color-primary-light)] rounded-xl p-6 mb-6">
-            <h4 className="font-bold text-lg mb-3">
-              خلاصه ثبت شما:
-            </h4>
+          <div className="bg-[var(--color-primary-light)] rounded-xl p-4 sm:p-6 mb-5 sm:mb-6">
+            <h4 className="font-bold text-base sm:text-lg mb-3">خلاصه ثبت شما:</h4>
 
-            <p className="text-lg">
-              حال:{' '}
-              {
-                MOOD_OPTIONS.find(
-                  mood => mood.score === formData.mood_score,
-                )?.emoji
-              }{' '}
-              {
-                MOOD_OPTIONS.find(
-                  mood => mood.score === formData.mood_score,
-                )?.label
-              }
-            </p>
-
-            <p>تاریخ: {toJalali(formData.date)}</p>
-
-            {formData.sleep_quality !== null && (
+            <div className="space-y-2 text-sm sm:text-base leading-7 text-[var(--color-text)]">
               <p>
-                خواب:{' '}
-                {
-                  SLEEP_OPTIONS.find(
-                    option => option.value === formData.sleep_quality,
-                  )?.label
-                }
+                حال: {MOOD_OPTIONS.find(mood => mood.score === formData.mood_score)?.emoji}{' '}
+                {MOOD_OPTIONS.find(mood => mood.score === formData.mood_score)?.label}
               </p>
-            )}
 
-            {formData.energy_level !== null && (
-              <p>
-                انرژی:{' '}
-                {
-                  ENERGY_OPTIONS.find(
-                    option => option.value === formData.energy_level,
-                  )?.label
-                }
-              </p>
-            )}
+              <p>تاریخ: {toJalali(formData.date)}</p>
 
-            {formData.anxiety_level !== null && (
-              <p>
-                اضطراب:{' '}
-                {
-                  ANXIETY_OPTIONS.find(
-                    option => option.value === formData.anxiety_level,
-                  )?.label
-                }
-              </p>
-            )}
+              {formData.sleep_quality !== null && (
+                <p>
+                  خواب:{' '}
+                  {SLEEP_OPTIONS.find(option => option.value === formData.sleep_quality)?.label}
+                </p>
+              )}
 
-            {formData.activity_ids.length > 0 && (
-              <p>
-                فعالیت‌ها:{' '}
-                {activities
-                  .filter(activity =>
-                    formData.activity_ids.includes(activity.id),
-                  )
-                  .map(activity => activity.name)
-                  .join('، ')}
-              </p>
-            )}
+              {formData.energy_level !== null && (
+                <p>
+                  انرژی:{' '}
+                  {ENERGY_OPTIONS.find(option => option.value === formData.energy_level)?.label}
+                </p>
+              )}
+
+              {formData.anxiety_level !== null && (
+                <p>
+                  اضطراب:{' '}
+                  {ANXIETY_OPTIONS.find(option => option.value === formData.anxiety_level)?.label}
+                </p>
+              )}
+
+              {formData.activity_ids.length > 0 && (
+                <p>
+                  فعالیت‌ها:{' '}
+                  {activities
+                    .filter(activity => formData.activity_ids.includes(activity.id))
+                    .map(activity => activity.name)
+                    .join('، ')}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => {
@@ -517,7 +495,7 @@ export default function MoodForm({ onSuccess }) {
                 setStep(2)
               }}
               disabled={loading}
-              className="btn flex-1 text-lg py-4 bg-gray-100 text-[var(--color-text)] hover:bg-gray-200 rounded-xl disabled:opacity-50"
+              className="btn w-full sm:flex-1 text-base sm:text-lg py-3.5 sm:py-4 bg-gray-100 text-[var(--color-text)] hover:bg-gray-200 rounded-xl disabled:opacity-50"
             >
               → مرحله قبل
             </button>
@@ -526,7 +504,7 @@ export default function MoodForm({ onSuccess }) {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="btn btn-primary flex-1 text-xl py-4 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-primary w-full sm:flex-1 text-base sm:text-xl py-3.5 sm:py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? '⏳ در حال ثبت...' : '✅ ثبت نهایی'}
             </button>
@@ -539,19 +517,19 @@ export default function MoodForm({ onSuccess }) {
 
 function RatingSelector({ label, options, value, onChange }) {
   return (
-    <div className="mb-6">
-      <span className="block text-lg font-bold text-[var(--color-text)] mb-3">
+    <div className="mb-5 sm:mb-6">
+      <span className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-3">
         {label}
       </span>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
         {options.map(option => (
           <button
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={value === option.value}
-            className={`px-4 py-2 rounded-xl border-2 text-base transition-all ${
+            className={`min-h-11 px-3 py-2 sm:px-4 rounded-xl border-2 text-sm sm:text-base transition-all active:scale-95 ${
               value === option.value
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                 : 'border-gray-200 hover:border-[var(--color-primary)] text-[var(--color-text)]'
@@ -575,7 +553,7 @@ RatingSelector.propTypes = {
     PropTypes.shape({
       value: PropTypes.number.isRequired,
       label: PropTypes.string.isRequired,
-    }),
+    })
   ).isRequired,
   value: PropTypes.number,
   onChange: PropTypes.func.isRequired,
