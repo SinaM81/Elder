@@ -1,10 +1,9 @@
 from django.db import models
 from django.conf import settings
-from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class PsychologicalTest(models.Model):
-    """تست روانشناسی (مثل GDS-15)"""
+    """تست روانشناسی"""
     
     title = models.CharField(max_length=200, verbose_name='عنوان تست')
     slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='اسلاگ')
@@ -80,31 +79,6 @@ class Question(models.Model):
         return f"{self.test.title} - سوال {self.order}"
 
 
-class AnswerOption(models.Model):
-    """گزینه پاسخ برای هر سوال"""
-    
-    question = models.ForeignKey(
-        Question,
-        on_delete=models.CASCADE,
-        related_name='options',
-        verbose_name='سوال'
-    )
-    text = models.CharField(max_length=100, verbose_name='متن گزینه')
-    value = models.IntegerField(
-        verbose_name='مقدار',
-        help_text='مقدار عددی این گزینه (برای محاسبه نمره)'
-    )
-    order = models.IntegerField(verbose_name='ترتیب نمایش')
-
-    class Meta:
-        verbose_name = 'گزینه پاسخ'
-        verbose_name_plural = 'گزینه‌های پاسخ'
-        ordering = ['question', 'order']
-
-    def __str__(self):
-        return f"{self.question} - {self.text}"
-
-
 class ScoreInterpretation(models.Model):
     """تفسیر نمرات تست"""
     
@@ -139,7 +113,7 @@ class ScoreInterpretation(models.Model):
         max_length=20,
         default='gray',
         verbose_name='رنگ نمایش',
-        help_text='برای UI (مثلاً: green, yellow, red)'
+        help_text='برای UI مثل green/yellow/red'
     )
 
     class Meta:
@@ -171,6 +145,7 @@ class TestResult(models.Model):
         ScoreInterpretation,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         verbose_name='تفسیر نمره'
     )
     completed_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ انجام')
@@ -186,22 +161,26 @@ class TestResult(models.Model):
         ordering = ['-completed_at']
 
     def __str__(self):
-        return f"{self.user.display_name} - {self.test.title} - نمره: {self.total_score}"
+        user_name = getattr(self.user, 'display_name', None) or str(self.user)
+        return f"{user_name} - {self.test.title} - نمره: {self.total_score}"
 
     def save(self, *args, **kwargs):
-        # محاسبه تفسیر بر اساس نمره
-        if not self.interpretation:
-            self.interpretation = ScoreInterpretation.objects.filter(
-                test=self.test,
-                min_score__lte=self.total_score,
-                max_score__gte=self.total_score
-            ).first()
+        self.interpretation = ScoreInterpretation.objects.filter(
+            test=self.test,
+            min_score__lte=self.total_score,
+            max_score__gte=self.total_score
+        ).first()
         super().save(*args, **kwargs)
 
 
 class UserAnswer(models.Model):
     """پاسخ کاربر به هر سوال"""
     
+    ANSWER_CHOICES = [
+        ('yes', 'بله'),
+        ('no', 'خیر'),
+    ]
+
     test_result = models.ForeignKey(
         TestResult,
         on_delete=models.CASCADE,
@@ -213,10 +192,11 @@ class UserAnswer(models.Model):
         on_delete=models.CASCADE,
         verbose_name='سوال'
     )
-    selected_option = models.ForeignKey(
-        AnswerOption,
-        on_delete=models.CASCADE,
-        verbose_name='گزینه انتخابی'
+    answer = models.CharField(
+        max_length=3,
+        choices=ANSWER_CHOICES,
+        default='no',
+        verbose_name='پاسخ کاربر'
     )
     score = models.IntegerField(
         verbose_name='نمره',
@@ -229,16 +209,13 @@ class UserAnswer(models.Model):
         unique_together = ['test_result', 'question']
 
     def __str__(self):
-        return f"{self.test_result.user.display_name} - {self.question}"
+        user_name = getattr(self.test_result.user, 'display_name', None) or str(self.test_result.user)
+        return f"{user_name} - {self.question}"
 
     def save(self, *args, **kwargs):
-        # محاسبه نمره بر اساس بار سوال و مقدار گزینه
         if self.question.polarity == 'positive':
-            # برای سوالات مثبت: اگر گزینه منفی انتخاب شد، نمره بگیر
-            # فرض: value=0 یعنی "خیر" و value=1 یعنی "بله"
-            self.score = 1 if self.selected_option.value == 0 else 0
+            self.score = 1 if self.answer == 'no' else 0
         else:  # negative
-            # برای سوالات منفی: اگر گزینه مثبت انتخاب شد، نمره بگیر
-            self.score = self.selected_option.value
-        
+            self.score = 1 if self.answer == 'yes' else 0
+
         super().save(*args, **kwargs)

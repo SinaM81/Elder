@@ -17,6 +17,12 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/mood" element={<Mood />} />
         <Route path="/tests" element={<Tests />} />
+        <Route
+          path="/tests/:slug"
+          element={
+            <div className="p-10 text-center text-2xl">صفحه اجرای تست در حال آماده‌سازی است.</div>
+          }
+        />
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/category/:slug" element={<ArticleCategory />} />
         <Route path="/articles/:slug" element={<ArticleDetail />} />
