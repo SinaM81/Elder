@@ -9,6 +9,8 @@ import Login from './Pages/Login'
 import Register from './Pages/Register'
 import ArticleCategory from './Pages/ArticleCategory'
 import ArticleDetail from './Pages/ArticleDetail'
+import TestDetail from './Pages/TestDetail'
+import TestResult from './Pages/TestResult'
 
 export default function App() {
   return (
@@ -17,12 +19,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/mood" element={<Mood />} />
         <Route path="/tests" element={<Tests />} />
-        <Route
-          path="/tests/:slug"
-          element={
-            <div className="p-10 text-center text-2xl">صفحه اجرای تست در حال آماده‌سازی است.</div>
-          }
-        />
+        <Route path="/tests/:slug" element={<TestDetail />} />
+        <Route path="/tests/results/:resultId" element={<TestResult />} />
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/category/:slug" element={<ArticleCategory />} />
         <Route path="/articles/:slug" element={<ArticleDetail />} />

@@ -7,6 +7,7 @@ const API_BASE_URL = 'http://localhost:8000/api'
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
+    Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 })
@@ -14,6 +15,7 @@ const api = axios.create({
 const refreshClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
+    Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 })
@@ -45,13 +47,11 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    // جلوگیری از refresh شدن مجدد خود endpoint مربوط به refresh
     if (originalRequest.url?.includes('/accounts/token/refresh/')) {
       clearTokensAndRedirect()
       return Promise.reject(error)
     }
 
-    // این درخواست قبلاً retry شده است
     if (originalRequest._retry) {
       clearTokensAndRedirect()
       return Promise.reject(error)
@@ -67,8 +67,6 @@ api.interceptors.response.use(
     originalRequest._retry = true
 
     try {
-      // اگر چند درخواست هم‌زمان 401 بگیرند،
-      // فقط یک درخواست refresh ارسال می‌شود.
       if (!refreshPromise) {
         refreshPromise = refreshClient
           .post('/accounts/token/refresh/', {
@@ -83,12 +81,8 @@ api.interceptors.response.use(
 
             localStorage.setItem('access_token', newAccessToken)
 
-            // در صورت فعال بودن ROTATE_REFRESH_TOKENS در Django
             if (response.data.refresh) {
-              localStorage.setItem(
-                'refresh_token',
-                response.data.refresh
-              )
+              localStorage.setItem('refresh_token', response.data.refresh)
             }
 
             return newAccessToken

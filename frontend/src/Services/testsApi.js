@@ -66,16 +66,17 @@ export async function getTestBySlug(slug) {
   }
 }
 
-export async function submitTest(slug, payload) {
-  if (!slug) {
-    throw new Error('شناسه تست مشخص نشده است.')
-  }
-
+export const submitTest = async payload => {
   try {
-    const response = await api.post(`${TESTS_ENDPOINT}${encodeURIComponent(slug)}/submit/`, payload)
+    console.log('ارسال‌شده:', payload)
+
+    const response = await api.post('/psychological/submit/', payload)
 
     return response.data
   } catch (error) {
+    console.log('خطای بک‌اند:', error.response?.data)
+    console.log('وضعیت:', error.response?.status)
+
     throw new Error(getErrorMessage(error, 'ثبت پاسخ‌های تست با مشکل مواجه شد.'))
   }
 }

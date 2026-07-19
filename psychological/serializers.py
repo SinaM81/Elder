@@ -41,19 +41,28 @@ class PsychologicalTestListSerializer(serializers.ModelSerializer):
         ]
 
 
-class PsychologicalTestDetailSerializer(serializers.ModelSerializer):
-    questions = QuestionSerializer(many=True, read_only=True)
-    interpretations = ScoreInterpretationSerializer(many=True, read_only=True)
-    questions_count = serializers.IntegerField(source='total_questions',read_only=True)
+class PsychologicalTestDetailSerializer(
+    serializers.ModelSerializer
+):
+    questions_count = serializers.IntegerField(
+        read_only=True
+    )
+
+    questions = QuestionSerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = PsychologicalTest
         fields = [
-            'id', 'title', 'slug', 'description', 'instruction',
-            'icon', 'duration_minutes', 'questions_count',
-            'questions', 'interpretations'
+            'id',
+            'title',
+            'slug',
+            'description',
+            'questions_count',
+            'questions',
         ]
-
 
 class UserAnswerSerializer(serializers.ModelSerializer):
     question_text = serializers.CharField(source='question.text', read_only=True)

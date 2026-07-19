@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import TestCard from '../component/Tests/TestCard'
 import { getTests } from '../Services/testsApi'
+import { useNavigate } from 'react-router-dom'
 
 export default function Tests() {
   const [tests, setTests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
+  const navigate = useNavigate()
+
+  const handleStartTest = test => {
+    navigate(`/tests/${test.slug}`)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -97,7 +103,12 @@ export default function Tests() {
             }
           >
             {tests.map(test => (
-              <TestCard key={test.id ?? test.slug} test={test} fullWidth={tests.length === 1} />
+              <TestCard
+                key={test.id ?? test.slug}
+                test={test}
+                onStart={handleStartTest}
+                fullWidth={tests.length === 1}
+              />
             ))}
           </div>
         )}
