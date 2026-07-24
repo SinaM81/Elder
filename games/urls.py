@@ -1,19 +1,13 @@
 from django.urls import path
-from . import views
+
+from .views import (
+    Leaderboard2048View,
+    My2048ScoresView,
+    Submit2048ScoreView,
+)
 
 urlpatterns = [
-
-    # Memory Match
-    path('memory/themes/', views.CardThemeListView.as_view()),
-    path('memory/themes/<slug:slug>/', views.CardThemeDetailView.as_view()),
-    path('memory/start/', views.start_memory_game),
-    path('memory/submit/', views.submit_memory_result),
-    path('memory/leaderboard/', views.memory_match_leaderboard),
-
-    # Proverb Quiz
-    path('proverb/categories/', views.ProverbCategoryListView.as_view()),
-    path('proverb/questions/', views.get_proverb_questions),
-    path('proverb/submit/', views.submit_proverb_answers),
-    path('proverb/history/', views.proverb_quiz_history),
-
+    path('2048/scores/', Submit2048ScoreView.as_view(), name='game-2048-submit-score'),
+    path('2048/leaderboard/', Leaderboard2048View.as_view(), name='game-2048-leaderboard'),
+    path('2048/my-scores/', My2048ScoresView.as_view(), name='game-2048-my-scores'),
 ]

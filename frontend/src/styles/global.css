@@ -98,3 +98,37 @@ body {
     transform: translateY(0) scale(1);
   }
 }
+@keyframes tilePop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tileMerge {
+  0% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.12;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.tile-pop {
+  animation: tilePop 180ms ease-out;
+}
+
+.tile-merge {
+  animation: tileMerge 180ms ease-out;
+}

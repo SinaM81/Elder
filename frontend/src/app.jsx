@@ -4,13 +4,13 @@ import Home from './Pages/Home'
 import Mood from './Pages/Mood'
 import Tests from './Pages/Tests'
 import Articles from './Pages/Aricles'
-import Games from './Pages/Games'
 import Login from './Pages/Login'
 import Register from './Pages/Register'
 import ArticleCategory from './Pages/ArticleCategory'
 import ArticleDetail from './Pages/ArticleDetail'
 import TestDetail from './Pages/TestDetail'
 import TestResult from './Pages/TestResult'
+import Game2048 from './Pages/Game2048'
 
 export default function App() {
   return (
@@ -24,7 +24,7 @@ export default function App() {
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/category/:slug" element={<ArticleCategory />} />
         <Route path="/articles/:slug" element={<ArticleDetail />} />
-        <Route path="/games" element={<Games />} />
+        <Route path="/games" element={<Game2048 />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>
