@@ -91,3 +91,24 @@ class EmergencyContactSerializer(serializers.ModelSerializer):
         model = EmergencyContact
         exclude = ['user']
         read_only_fields = ['id']
+
+class CurrentUserSerializer(serializers.ModelSerializer):
+    has_health_profile = serializers.SerializerMethodField()
+    has_emergency_contact = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomUser
+        fields = [
+            'id',
+            'phone',
+            'display_name',
+            'date_joined',
+            'has_health_profile',
+            'has_emergency_contact',
+        ]
+
+    def get_has_health_profile(self, obj):
+        return hasattr(obj, 'healthprofile')
+
+    def get_has_emergency_contact(self, obj):
+        return obj.emergencycontact_set.exists()

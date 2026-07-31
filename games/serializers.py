@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import GameScore
+from .models import GameScore,Game2048BestScore
 
 
 class GameScoreCreateSerializer(serializers.ModelSerializer):
@@ -117,3 +117,20 @@ class GameScoreListSerializer(serializers.ModelSerializer):
             full_name = obj.user.get_full_name()
 
         return full_name or getattr(obj.user, 'username', 'کاربر')
+
+class Game2048ScoreSubmitSerializer(serializers.Serializer):
+    score = serializers.IntegerField(min_value=0)
+    max_tile = serializers.IntegerField(min_value=0)
+
+
+class Game2048LeaderboardSerializer(serializers.ModelSerializer):
+    phone = serializers.SerializerMethodField()
+    display_name = serializers.CharField(source='user.display_name', read_only=True)
+
+    class Meta:
+        model = Game2048BestScore
+        fields = ['phone', 'display_name', 'score', 'max_tile', 'updated_at']
+
+    def get_phone(self, obj):
+        phone = obj.user.phone
+        return f'{phone[:4]}***{phone[-4:]}'

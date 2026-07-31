@@ -13,26 +13,28 @@ const tileColors = {
 }
 
 function Tile({ tile }) {
-  const colorClass = tileColors[tile.value] || 'bg-slate-800 text-white'
+  const colorClass = tileColors[tile.value] || 'bg-[#3c3a32] text-white'
 
   const style = {
     width: 'calc((100% - 36px) / 4)',
     height: 'calc((100% - 36px) / 4)',
-    left: `calc(${tile.col} * ((100% - 36px) / 4 + 12px))`,
-    top: `calc(${tile.row} * ((100% - 36px) / 4 + 12px))`,
+    left: `calc(${tile.col} * (((100% - 36px) / 4) + 12px))`,
+    top: `calc(${tile.row} * (((100% - 36px) / 4) + 12px))`,
   }
+
+  const fontSizeClass = tile.value >= 1024 ? 'text-3xl' : 'text-4xl'
 
   return (
     <div
       style={style}
       className={`
-  absolute flex items-center justify-center rounded-2xl
-  ${colorClass}
-  text-4xl font-black shadow-lg
-  transition-[left,top,transform] duration-150 ease-out
-  ${tile.isNew ? 'animate-tile-pop' : ''}
-  ${tile.isMerged ? 'animate-tile-merge' : ''}
-`}
+        absolute z-10 flex items-center justify-center rounded-2xl
+        ${colorClass}
+        ${fontSizeClass} font-black shadow-lg
+        transition-[left,top] duration-150 ease-out
+        ${tile.isNew ? 'animate-tile-pop' : ''}
+        ${tile.isMerged ? 'animate-tile-merge' : ''}
+      `}
     >
       {tile.value}
     </div>

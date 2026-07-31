@@ -2,22 +2,53 @@
 
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
-from . import views
+
+from .views import (
+    RegisterView,
+    LoginView,
+    LogoutView,
+    CurrentUserView,
+    UserProfileView,
+    HealthProfileView,
+    ProfileDetailsView,
+    EmergencyContactListCreateView,
+    EmergencyContactDetailView,
+)
+
 
 app_name = 'accounts'
 
 urlpatterns = [
     # احراز هویت
-    path('register/', views.RegisterView.as_view(), name='register'),
-    path('login/', views.LoginView.as_view(), name='login'),
-    path('logout/', views.LogoutView.as_view(), name='logout'),
-    path('token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
+    path('register/', RegisterView.as_view(), name='register'),
+    path('login/', LoginView.as_view(), name='login'),
+    path('logout/', LogoutView.as_view(), name='logout'),
+    path(
+        'token/refresh/',
+        TokenRefreshView.as_view(),
+        name='token-refresh',
+    ),
+    path('me/', CurrentUserView.as_view(), name='current-user'),
 
     # پروفایل
-    path('profile/', views.UserProfileView.as_view(), name='profile'),
-    path('health-profile/', views.HealthProfileView.as_view(), name='health-profile'),
+    path('profile/', UserProfileView.as_view(), name='profile'),
+    path(
+        'health-profile/',
+        HealthProfileView.as_view(),
+        name='health-profile',
+    ),
+    path('profile-details/', ProfileDetailsView.as_view(), name='profile-details'),
+
 
     # مخاطبین اضطراری
-    path('emergency-contacts/', views.EmergencyContactListCreateView.as_view(), name='emergency-list'),
-    path('emergency-contacts/<int:pk>/', views.EmergencyContactDetailView.as_view(), name='emergency-detail'),
+    path(
+        'emergency-contacts/',
+        EmergencyContactListCreateView.as_view(),
+        name='emergency-list',
+    ),
+    path(
+        'emergency-contacts/<int:pk>/',
+        EmergencyContactDetailView.as_view(),
+        name='emergency-detail',
+    ),
 ]

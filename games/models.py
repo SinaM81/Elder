@@ -26,11 +26,8 @@ class GameScore(models.Model):
     best_tile = models.PositiveIntegerField(default=0)
     moves = models.PositiveIntegerField(default=0)
     duration_seconds = models.PositiveIntegerField(default=0)
-
     board_snapshot = models.JSONField(default=list, blank=True)
-
     completed = models.BooleanField(default=False)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -42,3 +39,25 @@ class GameScore(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.game_slug} - {self.score}'
+
+
+class Game2048BestScore(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='game_2048_best_score'
+    )
+
+    score = models.PositiveIntegerField(default=0)
+    max_tile = models.PositiveIntegerField(default=0)
+    moves = models.PositiveIntegerField(default=0)
+    duration_seconds = models.PositiveIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-score', '-max_tile', 'duration_seconds']
+
+    def __str__(self):
+        return f'{self.user.phone} - {self.score}'

@@ -3,8 +3,10 @@ import api from './api'
 const authService = {
   login: async (phone, password) => {
     const res = await api.post('/accounts/login/', { phone, password })
+
     localStorage.setItem('access_token', res.data.tokens.access)
     localStorage.setItem('refresh_token', res.data.tokens.refresh)
+
     return res.data
   },
 
@@ -15,23 +17,51 @@ const authService = {
       password: data.password,
       password_confirm: data.password_confirm,
     })
+
     localStorage.setItem('access_token', res.data.tokens.access)
     localStorage.setItem('refresh_token', res.data.tokens.refresh)
+
+    return res.data
+  },
+
+  getCurrentUser: async () => {
+    const res = await api.get('/accounts/me/')
+    return res.data
+  },
+  // دریافت اطلاعات کامل پروفایل (شامل سلامت و مخاطب اضطراری)
+  getProfileDetails: async () => {
+    const res = await api.get('/accounts/profile-details/') // یا هر endpointی که در بک‌اند داری
+    return res.data
+  },
+
+  // ثبت یا به‌روزرسانی اطلاعات سلامت
+  saveHealthProfile: async data => {
+    const res = await api.post('/accounts/health-profile/', data)
+    return res.data
+  },
+
+  // ثبت یا به‌روزرسانی مخاطب اضطراری
+  saveEmergencyContact: async data => {
+    const res = await api.post('/accounts/emergency-contacts/', data)
     return res.data
   },
 
   logout: async () => {
     const refresh = localStorage.getItem('refresh_token')
+
     try {
-      await api.post('/accounts/logout/', { refresh })
-    } catch (e) {
-      console.error('Logout error:', e)
+      if (refresh) {
+        await api.post('/accounts/logout/', { refresh })
+      }
+    } catch (error) {
+      console.error('Logout error:', error)
+    } finally {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
     }
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
   },
 
-  isLoggedIn: () => !!localStorage.getItem('access_token'),
+  isLoggedIn: () => Boolean(localStorage.getItem('access_token')),
 }
 
 export default authService

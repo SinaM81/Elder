@@ -11,6 +11,7 @@ import ArticleDetail from './Pages/ArticleDetail'
 import TestDetail from './Pages/TestDetail'
 import TestResult from './Pages/TestResult'
 import Game2048 from './Pages/Game2048'
+import Profile from './Pages/Profile'
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/articles/:slug" element={<ArticleDetail />} />
         <Route path="/games" element={<Game2048 />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/register" element={<Register />} />
       </Routes>
     </Layout>

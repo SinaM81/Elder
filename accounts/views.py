@@ -4,6 +4,7 @@ from rest_framework import status, generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.permissions import IsAuthenticated
 
 from .models import CustomUser, HealthProfile, EmergencyContact
 from .serializers import (
@@ -12,7 +13,9 @@ from .serializers import (
     UserProfileSerializer,
     HealthProfileSerializer,
     EmergencyContactSerializer,
+    CurrentUserSerializer,
 )
+
 
 
 # ───────────────────────────────────────
@@ -116,36 +119,55 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
 # ۵) پروفایل سلامت — GET/PUT/POST /api/accounts/health-profile/
 # ───────────────────────────────────────
 class HealthProfileView(APIView):
-    """
-    ساخت یا ویرایش پروفایل سلامت
-    """
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         try:
             profile = request.user.health_profile
-            serializer = HealthProfileSerializer(profile)
-            return Response(serializer.data)
         except HealthProfile.DoesNotExist:
             return Response(
                 {'message': 'پروفایل سلامت هنوز ثبت نشده'},
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        serializer = HealthProfileSerializer(profile)
+        return Response(serializer.data)
+
     def post(self, request):
-        """ساخت پروفایل سلامت (فقط یک بار)"""
-        if hasattr(request.user, 'health_profile'):
-            return Response(
-                {'error': 'پروفایل سلامت قبلاً ثبت شده، از PUT استفاده کنید'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        serializer = HealthProfileSerializer(data=request.data)
+        """
+        ساخت یا به‌روزرسانی پروفایل سلامت
+        """
+
+        try:
+            profile = request.user.health_profile
+            created = False
+        except HealthProfile.DoesNotExist:
+            profile = None
+            created = True
+
+        serializer = HealthProfileSerializer(
+            instance=profile,
+            data=request.data,
+            partial=not created
+        )
+
         serializer.is_valid(raise_exception=True)
         serializer.save(user=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(
+            serializer.data,
+            status=(
+                status.HTTP_201_CREATED
+                if created
+                else status.HTTP_200_OK
+            )
+        )
 
     def put(self, request):
-        """ویرایش پروفایل سلامت"""
+        """
+        به‌روزرسانی پروفایل سلامت
+        """
+
         try:
             profile = request.user.health_profile
         except HealthProfile.DoesNotExist:
@@ -153,11 +175,18 @@ class HealthProfileView(APIView):
                 {'error': 'ابتدا پروفایل سلامت بسازید'},
                 status=status.HTTP_404_NOT_FOUND
             )
-        serializer = HealthProfileSerializer(profile, data=request.data, partial=True)
+
+        serializer = HealthProfileSerializer(
+            instance=profile,
+            data=request.data,
+            partial=True
+        )
+
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(serializer.data)
 
+        return Response(serializer.data)
+    
 
 # ───────────────────────────────────────
 # ۶) مخاطبین اضطراری — CRUD /api/accounts/emergency-contacts/
@@ -185,3 +214,46 @@ class EmergencyContactDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return EmergencyContact.objects.filter(user=self.request.user)
+
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        return Response({
+            'id': user.id,
+            'phone': user.phone,
+            'display_name': user.display_name,
+            'has_health_profile': hasattr(user, 'health_profile'),
+            'has_emergency_contact': hasattr(user, 'emergency_contact'),
+        })
+        
+class ProfileDetailsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        try:
+            health_profile = user.health_profile
+            health_data = HealthProfileSerializer(health_profile).data
+        except HealthProfile.DoesNotExist:
+            health_data = None
+
+        emergency_contacts = EmergencyContact.objects.filter(user=user)
+        emergency_data = EmergencyContactSerializer(
+            emergency_contacts,
+            many=True
+        ).data
+
+        return Response({
+            'user': {
+                'id': user.id,
+                'phone': user.phone,
+                'display_name': user.display_name,
+            },
+            'health_profile': health_data,
+            'emergency_contacts': emergency_data,
+            'emergency_contact': emergency_data[0] if emergency_data else None,
+        })
