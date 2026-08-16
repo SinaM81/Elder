@@ -1,5 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './component/Layout'
+import ProtectedRoute from './component/ProtectedRoute'
+
 import Home from './Pages/Home'
 import Mood from './Pages/Mood'
 import Tests from './Pages/Tests'
@@ -17,18 +19,92 @@ export default function App() {
   return (
     <Layout>
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<Home />} />
-        <Route path="/mood" element={<Mood />} />
-        <Route path="/tests" element={<Tests />} />
-        <Route path="/tests/:slug" element={<TestDetail />} />
-        <Route path="/tests/results/:resultId" element={<TestResult />} />
-        <Route path="/articles" element={<Articles />} />
-        <Route path="/articles/category/:slug" element={<ArticleCategory />} />
-        <Route path="/articles/:slug" element={<ArticleDetail />} />
-        <Route path="/games" element={<Game2048 />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/profile" element={<Profile />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Protected Routes */}
+        <Route
+          path="/mood"
+          element={
+            <ProtectedRoute>
+              <Mood />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tests"
+          element={
+            <ProtectedRoute>
+              <Tests />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tests/:slug"
+          element={
+            <ProtectedRoute>
+              <TestDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tests/results/:resultId"
+          element={
+            <ProtectedRoute>
+              <TestResult />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/articles"
+          element={
+            <ProtectedRoute>
+              <Articles />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/articles/category/:slug"
+          element={
+            <ProtectedRoute>
+              <ArticleCategory />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/articles/:slug"
+          element={
+            <ProtectedRoute>
+              <ArticleDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/games"
+          element={
+            <ProtectedRoute>
+              <Game2048 />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Layout>
   )

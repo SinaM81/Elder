@@ -13,6 +13,8 @@ from .views import (
     ProfileDetailsView,
     EmergencyContactListCreateView,
     EmergencyContactDetailView,
+    UserActivityStatusView,
+    MarkActivityDoneView
 )
 
 
@@ -51,4 +53,7 @@ urlpatterns = [
         EmergencyContactDetailView.as_view(),
         name='emergency-detail',
     ),
+    path('activity-status/', UserActivityStatusView.as_view(), name='activity-status'),
+    path('activity/mark-done/', MarkActivityDoneView.as_view(), name='mark-activity-done'),
+
 ]

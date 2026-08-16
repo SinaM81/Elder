@@ -2,13 +2,61 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import moodService from '../../Services/moodService'
 import { toJalali } from '../../utils/dateUtils'
+import {
+  Activity,
+  BedDouble,
+  CalendarDays,
+  CloudRain,
+  Frown,
+  Laugh,
+  Meh,
+  NotebookPen,
+  Smile,
+  TriangleAlert,
+  Zap,
+} from 'lucide-react'
 
 const MOOD_OPTIONS = [
-  { score: 1, emoji: '😢', label: 'خیلی بد' },
-  { score: 2, emoji: '😟', label: 'بد' },
-  { score: 3, emoji: '😐', label: 'معمولی' },
-  { score: 4, emoji: '😊', label: 'خوب' },
-  { score: 5, emoji: '😄', label: 'عالی' },
+  {
+    score: 1,
+    Icon: CloudRain,
+    label: 'خیلی بد',
+    color: 'text-red-500',
+    bg: 'bg-red-50',
+    ring: 'ring-red-200',
+  },
+  {
+    score: 2,
+    Icon: Frown,
+    label: 'بد',
+    color: 'text-orange-500',
+    bg: 'bg-orange-50',
+    ring: 'ring-orange-200',
+  },
+  {
+    score: 3,
+    Icon: Meh,
+    label: 'معمولی',
+    color: 'text-slate-500',
+    bg: 'bg-slate-50',
+    ring: 'ring-slate-200',
+  },
+  {
+    score: 4,
+    Icon: Smile,
+    label: 'خوب',
+    color: 'text-emerald-500',
+    bg: 'bg-emerald-50',
+    ring: 'ring-emerald-200',
+  },
+  {
+    score: 5,
+    Icon: Laugh,
+    label: 'عالی',
+    color: 'text-sky-500',
+    bg: 'bg-sky-50',
+    ring: 'ring-sky-200',
+  },
 ]
 
 const SLEEP_OPTIONS = [
@@ -109,6 +157,7 @@ const getApiErrorMessage = error => {
 
   return 'خطا در ثبت اطلاعات'
 }
+const getSelectedMood = moodScore => MOOD_OPTIONS.find(mood => mood.score === moodScore) || null
 
 export default function MoodForm({ onSuccess }) {
   const [formData, setFormData] = useState(getInitialFormData)
@@ -266,29 +315,42 @@ export default function MoodForm({ onSuccess }) {
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
-            {MOOD_OPTIONS.map(mood => (
-              <button
-                key={mood.score}
-                type="button"
-                onClick={() => handleMoodSelect(mood.score)}
-                aria-pressed={formData.mood_score === mood.score}
-                className={`flex flex-col items-center justify-center gap-2 min-h-28 sm:min-h-32 p-3 sm:p-4 rounded-2xl border-2 transition-all active:scale-95 sm:hover:scale-105 ${
-                  formData.mood_score === mood.score
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-light)] shadow-md'
-                    : 'border-gray-200 hover:border-[var(--color-primary)]'
-                }`}
-              >
-                <span className="text-4xl sm:text-5xl">{mood.emoji}</span>
-                <span className="text-sm sm:text-base font-bold text-[var(--color-text)]">
-                  {mood.label}
-                </span>
-              </button>
-            ))}
+            {MOOD_OPTIONS.map(mood => {
+              const Icon = mood.Icon
+              const isSelected = formData.mood_score === mood.score
+
+              return (
+                <button
+                  key={mood.score}
+                  type="button"
+                  onClick={() => handleMoodSelect(mood.score)}
+                  aria-pressed={isSelected}
+                  className={`flex flex-col items-center justify-center gap-2 min-h-28 sm:min-h-32 p-3 sm:p-4 rounded-2xl border-2 transition-all active:scale-95 sm:hover:scale-105 ${
+                    isSelected
+                      ? `border-[var(--color-primary)] ${mood.bg} shadow-md ring-2 ${mood.ring}`
+                      : 'border-gray-200 hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full ${
+                      isSelected ? 'bg-white' : mood.bg
+                    }`}
+                  >
+                    <Icon className={`h-8 w-8 sm:h-9 sm:w-9 ${mood.color}`} strokeWidth={2.4} />
+                  </span>
+
+                  <span className="text-sm sm:text-base font-bold text-[var(--color-text)]">
+                    {mood.label}
+                  </span>
+                </button>
+              )
+            })}
           </div>
 
           <div className="mb-5 sm:mb-6">
-            <span className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-2">
-              📅 تاریخ
+            <span className="mb-2 flex items-center gap-2 text-base sm:text-lg font-bold text-[var(--color-text)]">
+              <CalendarDays className="h-5 w-5 text-[var(--color-primary)]" strokeWidth={2.2} />
+              تاریخ
             </span>
 
             <div className="w-full px-3 py-3 sm:px-4 border-2 border-[var(--color-border)] rounded-xl text-base sm:text-lg bg-white text-right">
@@ -354,7 +416,8 @@ export default function MoodForm({ onSuccess }) {
           </div>
 
           <RatingSelector
-            label="😴 کیفیت خواب"
+            label="کیفیت خواب"
+            Icon={BedDouble}
             options={SLEEP_OPTIONS}
             value={formData.sleep_quality}
             onChange={value =>
@@ -366,7 +429,8 @@ export default function MoodForm({ onSuccess }) {
           />
 
           <RatingSelector
-            label="⚡ سطح انرژی"
+            label="سطح انرژی"
+            Icon={Zap}
             options={ENERGY_OPTIONS}
             value={formData.energy_level}
             onChange={value =>
@@ -378,7 +442,8 @@ export default function MoodForm({ onSuccess }) {
           />
 
           <RatingSelector
-            label="😰 سطح اضطراب"
+            label="سطح اضطراب"
+            Icon={TriangleAlert}
             options={ANXIETY_OPTIONS}
             value={formData.anxiety_level}
             onChange={value =>
@@ -421,10 +486,15 @@ export default function MoodForm({ onSuccess }) {
           <div className="mb-6 sm:mb-8">
             <label
               htmlFor="mood-note"
-              className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-2"
+              className="mb-2 flex items-center gap-2 text-base sm:text-lg font-bold text-[var(--color-text)]"
             >
-              📝 یادداشت{' '}
-              <span className="text-sm font-normal text-[var(--color-text-light)]">(اختیاری)</span>
+              <NotebookPen className="h-5 w-5 text-[var(--color-primary)]" strokeWidth={2.2} />
+              <span>
+                یادداشت{' '}
+                <span className="text-sm font-normal text-[var(--color-text-light)]">
+                  (اختیاری)
+                </span>
+              </span>
             </label>
 
             <textarea
@@ -448,8 +518,28 @@ export default function MoodForm({ onSuccess }) {
 
             <div className="space-y-2 text-sm sm:text-base leading-7 text-[var(--color-text)]">
               <p>
-                حال: {MOOD_OPTIONS.find(mood => mood.score === formData.mood_score)?.emoji}{' '}
-                {MOOD_OPTIONS.find(mood => mood.score === formData.mood_score)?.label}
+                {(() => {
+                  const selectedMood = getSelectedMood(formData.mood_score)
+
+                  if (!selectedMood) {
+                    return null
+                  }
+
+                  const SelectedMoodIcon = selectedMood.Icon
+
+                  return (
+                    <p className="flex items-center gap-2">
+                      حال:
+                      <span className="flex items-center gap-2 font-medium">
+                        <SelectedMoodIcon
+                          className={`h-5 w-5 ${selectedMood.color}`}
+                          strokeWidth={2.2}
+                        />
+                        {selectedMood.label}
+                      </span>
+                    </p>
+                  )
+                })()}
               </p>
 
               <p>تاریخ: {toJalali(formData.date)}</p>
@@ -515,10 +605,11 @@ export default function MoodForm({ onSuccess }) {
   )
 }
 
-function RatingSelector({ label, options, value, onChange }) {
+function RatingSelector({ label, Icon, options, value, onChange }) {
   return (
     <div className="mb-5 sm:mb-6">
-      <span className="block text-base sm:text-lg font-bold text-[var(--color-text)] mb-3">
+      <span className="mb-3 flex items-center gap-2 text-base sm:text-lg font-bold text-[var(--color-text)]">
+        <Icon className="h-5 w-5 text-[var(--color-primary)]" strokeWidth={2.2} />
         {label}
       </span>
 
@@ -549,6 +640,7 @@ MoodForm.propTypes = {
 
 RatingSelector.propTypes = {
   label: PropTypes.string.isRequired,
+  Icon: PropTypes.elementType.isRequired,
   options: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.number.isRequired,

@@ -1,4 +1,5 @@
 # accounts/views.py
+from django.utils import timezone
 
 from rest_framework import status, generics, permissions
 from rest_framework.response import Response
@@ -6,7 +7,9 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 
-from .models import CustomUser, HealthProfile, EmergencyContact
+
+from .services import calculate_engagement_status
+from .models import CustomUser, HealthProfile, EmergencyContact,UserEngagementStatus
 from .serializers import (
     RegisterSerializer,
     LoginSerializer,
@@ -257,3 +260,64 @@ class ProfileDetailsView(APIView):
             'emergency_contacts': emergency_data,
             'emergency_contact': emergency_data[0] if emergency_data else None,
         })
+class UserActivityStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        status_obj, _ = UserEngagementStatus.objects.get_or_create(
+            user=request.user
+        )
+
+        data = calculate_engagement_status(status_obj)
+
+        return Response(
+            data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class MarkActivityDoneView(APIView):
+    """
+    ثبت دستی انجام یک فعالیت توسط کاربر
+    """
+    permission_classes = [IsAuthenticated]
+
+    ACTIVITY_FIELDS = {
+        'mood': 'mood_logged_at',
+        'article': 'article_read_at',
+        'game': 'game_played_at',
+        'gds': 'gds_completed_at',
+    }
+
+    def post(self, request):
+        activity_type = request.data.get('activity_type')
+        field_name = self.ACTIVITY_FIELDS.get(activity_type)
+
+        if field_name is None:
+            return Response(
+                {
+                    'error': 'نوع فعالیت نامعتبر است',
+                    'valid_activities': list(self.ACTIVITY_FIELDS.keys()),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        status_obj, _ = UserEngagementStatus.objects.get_or_create(
+            user=request.user
+        )
+
+        setattr(status_obj, field_name, timezone.now())
+
+        status_obj.save(
+            update_fields=[
+                field_name,
+                'updated_at',
+            ]
+        )
+
+        new_status = calculate_engagement_status(status_obj)
+
+        return Response(
+            new_status,
+            status=status.HTTP_200_OK,
+        )

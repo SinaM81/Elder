@@ -1,14 +1,56 @@
 import { useEffect, useState } from 'react'
 import moodService from '../../Services/moodService'
 import { toJalali } from '../../utils/dateUtils'
+import {
+  Activity,
+  AlertTriangle,
+  BedDouble,
+  Brain,
+  Check,
+  CloudRain,
+  Eye,
+  Frown,
+  Inbox,
+  Laugh,
+  LoaderCircle,
+  Meh,
+  NotebookPen,
+  Smile,
+  X,
+  Zap,
+} from 'lucide-react'
 
-const MOOD_EMOJIS = {
-  1: '😢',
-  2: '😟',
-  3: '😐',
-  4: '😊',
-  5: '😄',
+const MOOD_ICONS = {
+  1: {
+    Icon: CloudRain,
+    color: 'text-red-500',
+    bg: 'bg-red-50',
+  },
+  2: {
+    Icon: Frown,
+    color: 'text-orange-500',
+    bg: 'bg-orange-50',
+  },
+  3: {
+    Icon: Meh,
+    color: 'text-slate-500',
+    bg: 'bg-slate-100',
+  },
+  4: {
+    Icon: Smile,
+    color: 'text-emerald-500',
+    bg: 'bg-emerald-50',
+  },
+  5: {
+    Icon: Laugh,
+    color: 'text-sky-500',
+    bg: 'bg-sky-50',
+  },
 }
+
+const DEFAULT_MOOD = MOOD_ICONS[3]
+
+const getMoodAppearance = score => MOOD_ICONS[score] || DEFAULT_MOOD
 
 const EMPTY_TEXT = 'ثبت نشده'
 
@@ -77,7 +119,11 @@ export default function MoodHistory() {
   if (loading) {
     return (
       <div className="py-10 sm:py-12 text-center">
-        <span className="text-4xl sm:text-5xl animate-pulse">⏳</span>
+        <LoaderCircle
+          className="mx-auto h-10 w-10 animate-spin text-[var(--color-primary)] sm:h-12 sm:w-12"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
 
         <p className="mt-4 text-base sm:text-lg text-[var(--color-text-light)]">
           در حال بارگذاری...
@@ -89,7 +135,13 @@ export default function MoodHistory() {
   if (entries.length === 0) {
     return (
       <div className="py-10 sm:py-12 px-4 text-center bg-white rounded-2xl shadow-md sm:shadow-lg">
-        <span className="text-5xl sm:text-6xl">📭</span>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 sm:h-20 sm:w-20">
+          <Inbox
+            className="h-8 w-8 text-slate-500 sm:h-10 sm:w-10"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        </span>
 
         <p className="mt-4 text-lg sm:text-xl font-bold text-[var(--color-text)]">
           هنوز ثبتی ندارید
@@ -105,58 +157,62 @@ export default function MoodHistory() {
   return (
     <>
       <div className="space-y-3 sm:space-y-4">
-        {entries.map(entry => (
-          <div
-            key={entry.id}
-            className="
-              p-4 sm:p-5 md:p-6 bg-white border rounded-2xl shadow-sm
-              border-[var(--color-border)]
-              transition-all duration-200 hover:shadow-md
-            "
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                <span
-                  className="text-4xl sm:text-5xl shrink-0"
-                  role="img"
-                  aria-label={entry.mood_display || 'وضعیت حال'}
-                >
-                  {MOOD_EMOJIS[entry.mood_score] || '😐'}
-                </span>
+        {entries.map(entry => {
+          const moodAppearance = getMoodAppearance(entry.mood_score)
+          const MoodIcon = moodAppearance.Icon
 
-                <div className="min-w-0">
-                  <p className="text-base sm:text-lg font-bold text-[var(--color-text)] truncate">
-                    {entry.mood_display || EMPTY_TEXT}
-                  </p>
+          return (
+            <div
+              key={entry.id}
+              className="
+        border border-[var(--color-border)] bg-white p-4 shadow-sm
+        transition-all duration-200 hover:border-blue-200 hover:shadow-md
+        sm:p-5 md:p-6
+      "
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <span
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full sm:h-16 sm:w-16 ${moodAppearance.bg}`}
+                    aria-hidden="true"
+                  >
+                    <MoodIcon
+                      className={`h-8 w-8 sm:h-9 sm:w-9 ${moodAppearance.color}`}
+                      strokeWidth={2.2}
+                    />
+                  </span>
 
-                  <p className="mt-1 text-sm sm:text-base text-[var(--color-text-light)]">
-                    {toJalali(entry.date, entry.time)}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-bold text-[var(--color-text)] sm:text-lg">
+                      {entry.mood_display || EMPTY_TEXT}
+                    </p>
+
+                    <p className="mt-1 text-sm text-[var(--color-text-light)] sm:text-base">
+                      {toJalali(entry.date, entry.time)}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => openDetails(entry.id)}
-                className="
-                  inline-flex items-center justify-center gap-2
-                  w-full sm:w-auto min-h-11
-                  px-4 py-2.5 rounded-xl
-                  text-sm sm:text-base font-bold
-                  text-blue-600 bg-blue-50
-                  transition-all duration-200
-                  hover:bg-blue-100 active:scale-95
-                  focus:outline-none focus:ring-2 focus:ring-blue-400
-                "
-                aria-label={`مشاهده جزئیات حال ${entry.mood_display || ''}`}
-                title="مشاهده جزئیات"
-              >
-                <span aria-hidden="true">👁️</span>
-                <span>جزئیات</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openDetails(entry.id)}
+                  className="
+            inline-flex min-h-11 w-full items-center justify-center gap-2
+            rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700
+            transition-colors hover:bg-blue-100 focus:outline-none
+            focus:ring-2 focus:ring-blue-400 active:bg-blue-200
+            sm:w-auto sm:text-base
+          "
+                  aria-label={`مشاهده جزئیات حال ${entry.mood_display || ''}`}
+                  title="مشاهده جزئیات"
+                >
+                  <Eye className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                  <span>جزئیات</span>
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {isModalOpen && (
@@ -214,14 +270,18 @@ export default function MoodHistory() {
                 "
                 aria-label="بستن پنجره"
               >
-                ✕
+                <X className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} aria-hidden="true" />
               </button>
             </div>
 
             <div className="p-4 sm:p-6">
               {detailLoading && (
                 <div className="py-10 sm:py-12 text-center">
-                  <span className="text-4xl sm:text-5xl animate-pulse">⏳</span>
+                  <LoaderCircle
+                    className="mx-auto h-10 w-10 animate-spin text-[var(--color-primary)] sm:h-12 sm:w-12"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
 
                   <p className="mt-4 text-sm sm:text-base text-[var(--color-text-light)]">
                     در حال دریافت جزئیات...
@@ -231,7 +291,13 @@ export default function MoodHistory() {
 
               {!detailLoading && detailError && (
                 <div className="py-8 text-center">
-                  <span className="text-5xl">⚠️</span>
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
+                    <AlertTriangle
+                      className="h-7 w-7 text-red-500"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  </span>
 
                   <p className="mt-4 text-sm sm:text-base font-bold text-red-600 leading-7">
                     {detailError}
@@ -261,46 +327,74 @@ export default function MoodHistory() {
 }
 
 function MoodDetail({ entry }) {
+  const moodAppearance = getMoodAppearance(entry.mood_score)
+  const MoodIcon = moodAppearance.Icon
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div
-        className="
-    flex items-center justify-center sm:justify-start
-    gap-3 sm:gap-4
-    p-3 sm:p-5
-    bg-blue-50 rounded-2xl
-    text-right
-  "
+        className={`
+          flex items-center justify-center gap-3 p-4 text-right
+          sm:justify-start sm:gap-4 sm:p-5
+          ${moodAppearance.bg}
+        `}
       >
         <span
-          className="text-4xl sm:text-6xl shrink-0 leading-none"
-          role="img"
-          aria-label={entry.mood_display || 'وضعیت حال'}
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white sm:h-16 sm:w-16"
+          aria-hidden="true"
         >
-          {MOOD_EMOJIS[entry.mood_score] || '😐'}
+          <MoodIcon
+            className={`h-8 w-8 sm:h-10 sm:w-10 ${moodAppearance.color}`}
+            strokeWidth={2.2}
+          />
         </span>
 
         <div className="min-w-0">
-          <p className="text-base sm:text-xl font-bold text-[var(--color-text)]">
+          <p className="text-base font-bold text-[var(--color-text)] sm:text-xl">
             {entry.mood_display || EMPTY_TEXT}
           </p>
 
-          <p className="mt-1 text-xs sm:text-base text-[var(--color-text-light)]">
+          <p className="mt-1 text-xs text-[var(--color-text-light)] sm:text-base">
             {toJalali(entry.date, entry.time)}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
-        <DetailBox icon="😴" title="کیفیت خواب" value={entry.sleep_display || EMPTY_TEXT} />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+        <DetailBox
+          Icon={BedDouble}
+          iconColor="text-indigo-500"
+          iconBg="bg-indigo-50"
+          title="کیفیت خواب"
+          value={entry.sleep_display || EMPTY_TEXT}
+        />
 
-        <DetailBox icon="⚡" title="سطح انرژی" value={entry.energy_display || EMPTY_TEXT} />
+        <DetailBox
+          Icon={Zap}
+          iconColor="text-amber-500"
+          iconBg="bg-amber-50"
+          title="سطح انرژی"
+          value={entry.energy_display || EMPTY_TEXT}
+        />
 
-        <DetailBox icon="🧘" title="سطح اضطراب" value={entry.anxiety_display || EMPTY_TEXT} />
+        <DetailBox
+          Icon={Brain}
+          iconColor="text-rose-500"
+          iconBg="bg-rose-50"
+          title="سطح اضطراب"
+          value={entry.anxiety_display || EMPTY_TEXT}
+        />
       </div>
 
       <section>
-        <h3 className="mb-3 text-base sm:text-lg font-bold text-[var(--color-text)]">فعالیت‌ها</h3>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-[var(--color-text)] sm:text-lg">
+          <Activity
+            className="h-5 w-5 text-[var(--color-primary)]"
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
+          فعالیت‌ها
+        </h3>
 
         {entry.activities?.length > 0 ? (
           <div className="flex flex-wrap gap-2">
@@ -308,28 +402,39 @@ function MoodDetail({ entry }) {
               <span
                 key={activity.id}
                 className="
-                  inline-flex items-center gap-2
-                  px-3 sm:px-4 py-2
-                  text-sm sm:text-base
-                  bg-green-50 text-green-700 rounded-full
+                  inline-flex items-center gap-2 rounded-full bg-green-50
+                  px-3 py-2 text-sm text-green-700 sm:px-4 sm:text-base
                 "
               >
-                <span>{activity.icon || '✅'}</span>
+                <Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 <span>{activity.name}</span>
               </span>
             ))}
           </div>
         ) : (
-          <p className="text-sm sm:text-base text-[var(--color-text-light)]">
+          <p className="text-sm text-[var(--color-text-light)] sm:text-base">
             فعالیتی ثبت نشده است.
           </p>
         )}
       </section>
 
       <section>
-        <h3 className="mb-3 text-base sm:text-lg font-bold text-[var(--color-text)]">یادداشت</h3>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-[var(--color-text)] sm:text-lg">
+          <NotebookPen
+            className="h-5 w-5 text-[var(--color-primary)]"
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
+          یادداشت
+        </h3>
 
-        <p className="p-4 sm:p-5 leading-8 whitespace-pre-wrap bg-gray-50 rounded-2xl text-sm sm:text-base text-[var(--color-text)]">
+        <p
+          className="
+            min-h-24 bg-gray-50 p-4 text-sm leading-8
+            text-[var(--color-text)] whitespace-pre-wrap
+            sm:p-5 sm:text-base
+          "
+        >
           {entry.note?.trim() || 'یادداشتی ثبت نشده است.'}
         </p>
       </section>
@@ -337,43 +442,25 @@ function MoodDetail({ entry }) {
   )
 }
 
-function DetailBox({ icon, title, value }) {
+function DetailBox({ Icon, iconColor, iconBg, title, value }) {
   return (
     <div
       className="
-        flex flex-col items-center justify-center
-        min-h-32 sm:min-h-40
-        p-3 sm:p-5
-        text-center
-        border border-gray-100
-        rounded-xl sm:rounded-2xl
-        bg-gray-50
+        flex min-h-32 flex-col items-center justify-center
+        border border-gray-100 bg-gray-50 p-3 text-center
+        sm:min-h-40 sm:p-5
       "
     >
-      <span className="text-2xl sm:text-4xl leading-none" aria-hidden="true">
-        {icon}
+      <span
+        className={`flex h-10 w-10 items-center justify-center rounded-full sm:h-12 sm:w-12 ${iconBg}`}
+        aria-hidden="true"
+      >
+        <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${iconColor}`} strokeWidth={2.2} />
       </span>
 
-      <p
-        className="
-          mt-2
-          text-xs sm:text-base
-          text-[var(--color-text-light)]
-        "
-      >
-        {title}
-      </p>
+      <p className="mt-3 text-xs text-[var(--color-text-light)] sm:text-base">{title}</p>
 
-      <p
-        className="
-          mt-1
-          text-sm sm:text-lg
-          font-bold
-          text-[var(--color-text)]
-        "
-      >
-        {value}
-      </p>
+      <p className="mt-1 text-sm font-bold text-[var(--color-text)] sm:text-lg">{value}</p>
     </div>
   )
 }

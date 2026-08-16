@@ -184,3 +184,46 @@ class EmergencyContact(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.get_relation_display()}'
+
+class UserEngagementStatus(models.Model):
+    """
+    آخرین زمان انجام فعالیت‌های کلیدی کاربر
+    """
+
+    user = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name='engagement_status',
+        verbose_name='کاربر'
+    )
+
+    mood_logged_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='آخرین ثبت حال روزانه'
+    )
+    article_read_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='آخرین مطالعه مقاله'
+    )
+    game_played_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='آخرین بازی'
+    )
+    gds_completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='آخرین تکمیل تست GDS'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'وضعیت فعالیت کاربر'
+        verbose_name_plural = 'وضعیت فعالیت کاربران'
+
+    def __str__(self):
+        return f'وضعیت فعالیت {self.user.display_name}'

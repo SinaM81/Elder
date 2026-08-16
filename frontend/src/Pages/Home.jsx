@@ -1,6 +1,51 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  Activity,
+  ArrowLeft,
+  Brain,
+  ClipboardCheck,
+  Gamepad2,
+  Leaf,
+  Lightbulb,
+  TriangleAlert,
+} from 'lucide-react'
 import authService from '../Services/authservice'
+import TodayActivitiesCard from '../component/TodayActivitiesCard'
+// ایمپورت کردن کامپوننت جدید
+
+const FEATURE_CARDS = [
+  {
+    title: 'ثبت حال روزانه',
+    description: 'احساسات و علائم روزانه خود را دنبال نمایید.',
+    to: '/mood',
+    action: 'ثبت وضعیت',
+    Icon: Activity,
+    iconBg: 'bg-pink-50',
+    iconColor: 'text-pink-600',
+    actionClass: 'bg-pink-50 hover:bg-pink-100 text-pink-700',
+  },
+  {
+    title: 'تست (GDS)',
+    description: 'سنجش سلامت روان در چند دقیقه.',
+    to: '/tests',
+    action: 'شروع ارزیابی',
+    Icon: ClipboardCheck,
+    iconBg: 'bg-teal-50',
+    iconColor: 'text-teal-600',
+    actionClass: 'bg-teal-50 hover:bg-teal-100 text-teal-700',
+  },
+  {
+    title: 'بازی فکری',
+    description: 'تقویت ذهن با بازی ۲۰۴۸.',
+    to: '/games',
+    action: 'شروع بازی',
+    Icon: Gamepad2,
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-amber-600',
+    actionClass: 'bg-amber-50 hover:bg-amber-100 text-amber-700',
+  },
+]
 
 export default function Home() {
   const [user, setUser] = useState(null)
@@ -21,182 +66,166 @@ export default function Home() {
     checkUser()
   }, [])
 
-  // چک کردن اینکه آیا پروفایل کاربر ناقص است یا خیر
   const isProfileIncomplete = Boolean(
     user && (!user.has_health_profile || !user.has_emergency_contact)
   )
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-      {/* ۱. بخش Hero (خوش‌آمدگویی هوشمند) */}
-      <section className="bg-gradient-to-r from-blue-500 to-emerald-500 rounded-3xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
-        <div className="absolute -left-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-emerald-500 p-6 text-white shadow-lg sm:p-10">
+        <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
 
         <div className="relative z-10 max-w-2xl space-y-4">
-          <span className="bg-white/20 text-white text-xs sm:text-sm px-3 py-1.5 rounded-full font-medium">
-            🌿 به خانه بهزیستی و سلامت خوش آمدید
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-xs font-medium text-white sm:text-sm">
+            <Leaf className="h-4 w-4" strokeWidth={2.2} />
+            به خانه سلامت و نشاط خوش آمدید
           </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight">
+
+          <h2 className="text-2xl font-extrabold leading-tight sm:text-4xl">
             {user
               ? `${user.display_name || 'کاربر گرامی'}، روز خوبی داشته باشید!`
-              : 'همراه سلامت و نشاط شما در دوران سالمندی'}
+              : 'همراه سلامت و نشاط شما'}
           </h2>
-          <p className="text-sm sm:text-lg text-white/90 leading-relaxed">
-            امروز چه برنامه‌ای برای مراقبت از سلامت خود دارید؟ می‌توانید حال و روز خود را ثبت کنید،
-            بازی‌های فکری انجام دهید یا یک تست خودارزیابی سریع بزنید.
-          </p>
 
-          {/* نمایش هشدار ملایم تکمیل پروفایل در صورتی که کاربر وارد شده ولی پروفایلش ناقص است */}
           {user && isProfileIncomplete && (
-            <div className="mt-4 bg-amber-400/90 text-amber-950 px-4 py-3 rounded-2xl flex items-center justify-between text-xs sm:text-sm font-semibold border border-amber-300">
-              <span className="flex items-center gap-2">
-                ⚠️ اطلاعات پروفایل یا مخاطب اضطراری شما هنوز کامل نشده است.
+            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-400/90 px-4 py-3 text-xs font-semibold text-amber-950 sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+              <span className="flex items-center gap-2 leading-6">
+                <TriangleAlert className="h-5 w-5 shrink-0" strokeWidth={2.4} />
+                اطلاعات پروفایل یا مخاطب اضطراری شما هنوز کامل نشده است.
               </span>
-              <Link to="/profile" className="underline hover:text-amber-900 transition-colors">
-                تکمیل پروفایل ←
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1 font-bold underline transition-colors hover:text-amber-900"
+              >
+                تکمیل پروفایل
+                <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
               </Link>
             </div>
           )}
         </div>
       </section>
 
-      {/* ۲. بخش ابزارهای اصلی و تعاملی (خدمات کلیدی سیستم) */}
-      <section className="space-y-6">
-        <h3 className="text-xl sm:text-2xl font-bold text-gray-800 border-r-4 border-emerald-500 pr-3">
-          خدمات و ابزارهای پرکاربرد
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* کارت ۱: ثبت حال روزانه */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 bg-pink-50 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                😊
-              </div>
-              <h4 className="text-lg sm:text-xl font-bold text-gray-800">ثبت و پایش حال روزانه</h4>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                احساسات و علائم روزانه خود را در سیستم یادداشت کنید و نمودار تغییرات خلقی خود را در
-                طول زمان دنبال نمایید.
-              </p>
-            </div>
-            <Link
-              to="/mood"
-              className="mt-6 inline-flex items-center justify-center w-full bg-pink-50 hover:bg-pink-100 text-pink-700 font-bold py-3 px-4 rounded-2xl transition-colors text-sm sm:text-base"
-            >
-              ثبت وضعیت امروز
-            </Link>
-          </div>
-
-          {/* کارت ۲: تست روانشناسی GDS-15 */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 bg-teal-50 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                📋
-              </div>
-              <h4 className="text-lg sm:text-xl font-bold text-gray-800">تست سنجش افسردگی (GDS)</h4>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                با پاسخ به ۱۵ سوال ساده بومی‌سازی شده، وضعیت سلامت روان و شاخص شادکامی خود را در چند
-                دقیقه بسنجید.
-              </p>
-            </div>
-            <Link
-              to="/tests"
-              className="mt-6 inline-flex items-center justify-center w-full bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold py-3 px-4 rounded-2xl transition-colors text-sm sm:text-base"
-            >
-              شروع ارزیابی
-            </Link>
-          </div>
-
-          {/* کارت ۳: بازی تقویت حافظه ۲۰۴۸ */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                🧩
-              </div>
-              <h4 className="text-lg sm:text-xl font-bold text-gray-800">بازی فکری و تقویت ذهن</h4>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                بازی محبوب ۲۰۴۸ ابزاری عالی برای به چالش کشیدن ذهن، بهبود تمرکز و پیشگیری از کاهش
-                توان شناختی است.
-              </p>
-            </div>
-            <Link
-              to="/games"
-              className="mt-6 inline-flex items-center justify-center w-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold py-3 px-4 rounded-2xl transition-colors text-sm sm:text-base"
-            >
-              شروع بازی فکری
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ۳. بخش پیام انگیزاننده و سلامت روز */}
-      <section className="bg-emerald-50/50 border border-emerald-100/50 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-        <div className="w-16 h-16 shrink-0 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm">
-          💡
-        </div>
-        <div className="space-y-2 text-center sm:text-right">
-          <h4 className="text-base sm:text-lg font-bold text-emerald-900">نکته سلامتی امروز</h4>
-          <p className="text-sm text-emerald-800 leading-relaxed">
-            «نیم ساعت پیاده‌روی ملایم روزانه، نوشیدن آب کافی و حل کردن جدول یا بازی‌های فکری، تا ۵۰
-            درصد از بروز اختلالات تمرکز و حافظه در سالمندی جلوگیری می‌کند.»
-          </p>
-        </div>
-      </section>
-
-      {/* ۴. بخش مقالات آموزشی و سبک زندگی سالم */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xl sm:text-2xl font-bold text-gray-800 border-r-4 border-blue-500 pr-3">
-            جدیدترین مقالات و آموزش‌ها
+      {/* Main Content: Activities & Features */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Column: Today's Activities (4/12) */}
+        <div className="lg:col-span-4 space-y-6">
+          <h3 className="border-r-4 border-blue-500 pr-3 text-xl font-bold text-gray-800">
+            برنامه امروز شما
           </h3>
-          <Link to="/articles" className="text-sm font-semibold text-blue-600 hover:underline">
-            مشاهده همه مقالات ←
+          <TodayActivitiesCard />
+        </div>
+
+        {/* Right Column: Feature Cards (8/12) */}
+        <div className="lg:col-span-8 space-y-6">
+          <h3 className="border-r-4 border-emerald-500 pr-3 text-xl font-bold text-gray-800">
+            خدمات پرکاربرد
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {FEATURE_CARDS.map(card => {
+              const Icon = card.Icon
+              return (
+                <div
+                  key={card.to}
+                  className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:shadow-md"
+                >
+                  <div className="space-y-3">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}
+                    >
+                      <Icon className={`h-5 w-5 ${card.iconColor}`} strokeWidth={2.2} />
+                    </div>
+                    <h4 className="text-base font-bold text-gray-800">{card.title}</h4>
+                    <p className="text-xs leading-relaxed text-gray-500 line-clamp-2">
+                      {card.description}
+                    </p>
+                  </div>
+                  <Link
+                    to={card.to}
+                    className={`mt-4 inline-flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-colors ${card.actionClass}`}
+                  >
+                    {card.action}
+                    <ArrowLeft className="h-3 w-3" strokeWidth={2.4} />
+                  </Link>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Health Tip Section inside Right Column */}
+          <section className="flex flex-col items-center gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 sm:flex-row">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm text-emerald-600">
+              <Lightbulb className="h-6 w-6" strokeWidth={2.1} />
+            </div>
+            <div className="text-center sm:text-right">
+              <h4 className="text-sm font-bold text-emerald-900">نکته سلامتی</h4>
+              <p className="text-xs leading-relaxed text-emerald-800">
+                نیم ساعت پیاده‌روی و حل کردن جدول، تا ۵۰ درصد از بروز اختلالات حافظه جلوگیری می‌کند.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Articles Section */}
+      <section className="space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="border-r-4 border-indigo-500 pr-3 text-xl font-bold text-gray-800 sm:text-2xl">
+            جدیدترین مقالات
+          </h3>
+          <Link
+            to="/articles"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700"
+          >
+            مشاهده همه
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row">
-            <div className="p-6 flex flex-col justify-between space-y-4">
-              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full self-start">
-                سلامت روان
-              </span>
-              <h4 className="text-lg font-bold text-gray-800">
-                چگونه در دوران سالمندی نشاط خود را حفظ کنیم؟
-              </h4>
-              <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">
-                بررسی تکنیک‌های ساده روانشناختی، تغذیه مناسب و ارتباطات اجتماعی مؤثر در بهبود
-                شادکامی سالمندان.
-              </p>
-              <Link
-                to="/articles"
-                className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition-colors self-start"
-              >
-                ادامه مطلب...
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row">
-            <div className="p-6 flex flex-col justify-between space-y-4">
-              <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full self-start">
-                ورزش و تندرستی
-              </span>
-              <h4 className="text-lg font-bold text-gray-800">ورزش‌های ساده و مناسب برای خانه</h4>
-              <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">
-                تمرینات کششی و تعادلی ساده‌ای که بدون نیاز به تجهیزات می‌توانید در پذیرایی خانه برای
-                سلامت مفاصل انجام دهید.
-              </p>
-              <Link
-                to="/articles"
-                className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition-colors self-start"
-              >
-                ادامه مطلب...
-              </Link>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <ArticleCard
+            category="سلامت روان"
+            categoryClass="bg-blue-50 text-blue-600"
+            title="چگونه در دوران سالمندی نشاط خود را حفظ کنیم؟"
+            description="بررسی تکنیک‌های ساده روانشناختی و ارتباطات اجتماعی مؤثر در بهبود شادکامی سالمندان."
+            Icon={Brain}
+          />
+          <ArticleCard
+            category="ورزش و تندرستی"
+            categoryClass="bg-emerald-50 text-emerald-600"
+            title="ورزش‌های ساده و مناسب برای خانه"
+            description="تمرینات کششی و تعادلی ساده‌ای که می‌توانید در پذیرایی خانه برای سلامت مفاصل انجام دهید."
+            Icon={Activity}
+          />
         </div>
       </section>
+    </div>
+  )
+}
+
+function ArticleCard({ category, categoryClass, title, description, Icon }) {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:shadow-md sm:flex-row">
+      <div className="flex flex-1 flex-col justify-between space-y-4 p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-50 text-gray-600">
+            <Icon className="h-5 w-5" strokeWidth={2.2} />
+          </span>
+          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${categoryClass}`}>
+            {category}
+          </span>
+        </div>
+        <h4 className="text-lg font-bold text-gray-800">{title}</h4>
+        <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">{description}</p>
+        <Link
+          to="/articles"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 hover:text-emerald-700"
+        >
+          ادامه مطلب
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
+        </Link>
+      </div>
     </div>
   )
 }
