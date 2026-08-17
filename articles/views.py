@@ -4,6 +4,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.db.models import Q, F
 
+from accounts.services import mark_user_activity
+
 from .models import Author, Category, Tag, Article, ArticleBookmark
 from .serializers import (
     AuthorDetailSerializer, CategorySerializer, TagSerializer,
@@ -117,6 +119,10 @@ class ArticleDetailView(generics.RetrieveAPIView):
         Article.objects.filter(pk=instance.pk).update(
             views_count=F('views_count') + 1
         )
+
+        if request.user.is_authenticated:
+            mark_user_activity(request.user, 'article')
+
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 

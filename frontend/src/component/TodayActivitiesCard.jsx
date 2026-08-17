@@ -41,11 +41,10 @@ const TodayActivitiesCard = () => {
   const [data, setData] = useState({
     completed_count: 0,
     total_count: 4,
-    items: [],
+    activities: [],
   })
 
   const [loading, setLoading] = useState(true)
-  const [processingKey, setProcessingKey] = useState(null)
   const [error, setError] = useState('')
 
   const fetchStatus = async () => {
@@ -57,7 +56,7 @@ const TodayActivitiesCard = () => {
       setData({
         completed_count: response.data?.completed_count ?? 0,
         total_count: response.data?.total_count ?? 4,
-        items: response.data?.items ?? [],
+        activities: response.data?.activities ?? response.data?.items ?? [],
       })
     } catch (requestError) {
       console.error('Activity status error:', requestError)
@@ -72,7 +71,7 @@ const TodayActivitiesCard = () => {
   }, [])
 
   const activities = DEFAULT_ACTIVITIES.map(activity => {
-    const serverItem = data.items.find(item => item.key === activity.key)
+    const serverItem = data.activities.find(item => item.key === activity.key)
 
     return {
       ...activity,
@@ -84,32 +83,6 @@ const TodayActivitiesCard = () => {
   const completedCount = activities.filter(item => item.done).length
   const totalCount = activities.length
   const percentage = Math.round((completedCount / totalCount) * 100)
-
-  const handleMarkDone = async key => {
-    const activity = activities.find(item => item.key === key)
-
-    if (!activity || activity.done || processingKey) return
-
-    try {
-      setProcessingKey(key)
-      setError('')
-
-      const response = await api.post('/accounts/activity/mark-done/', {
-        activity_type: key,
-      })
-
-      setData({
-        completed_count: response.data?.completed_count ?? 0,
-        total_count: response.data?.total_count ?? 4,
-        items: response.data?.items ?? [],
-      })
-    } catch (requestError) {
-      console.error('Mark activity done error:', requestError)
-      setError('ثبت فعالیت انجام نشد. دوباره تلاش کنید.')
-    } finally {
-      setProcessingKey(null)
-    }
-  }
 
   if (loading) {
     return (
@@ -161,11 +134,10 @@ const TodayActivitiesCard = () => {
         </div>
       </div>
 
-      {/* چهار آیتم قابل تیک */}
+      {/* وضعیت چهار فعالیت؛ ثبت آن‌ها فقط از طریق انجام واقعی فعالیت است. */}
       <div className="space-y-3">
         {activities.map(item => {
           const Icon = item.icon
-          const isProcessing = processingKey === item.key
 
           return (
             <div
@@ -188,25 +160,24 @@ const TodayActivitiesCard = () => {
                 </p>
               </div>
 
-              {/* این همان دکمه تیک است */}
-              <button
-                type="button"
-                onClick={() => handleMarkDone(item.key)}
-                disabled={item.done || Boolean(processingKey)}
-                title={item.done ? 'انجام شده' : 'ثبت به‌عنوان انجام شده'}
-                aria-label={item.done ? `${item.title} انجام شده` : `ثبت انجام ${item.title}`}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+              <div
+                role="status"
+                aria-label={item.done ? `${item.title} انجام شده` : `${item.title} انجام نشده`}
+                className={`flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 px-3 text-xs font-bold ${
                   item.done
-                    ? 'cursor-default border-green-600 bg-green-600 text-white'
-                    : 'border-gray-300 bg-white text-gray-400 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-600'
+                    ? 'border-green-600 bg-green-600 text-white'
+                    : 'border-gray-200 bg-gray-50 text-gray-400'
                 }`}
               >
-                {isProcessing ? (
-                  <Loader2 size={20} className="animate-spin" />
+                {item.done ? (
+                  <>
+                    <Check size={18} strokeWidth={3} className="ml-1" />
+                    انجام شد
+                  </>
                 ) : (
-                  <Check size={22} strokeWidth={3} />
+                  'انجام نشده'
                 )}
-              </button>
+              </div>
             </div>
           )
         })}

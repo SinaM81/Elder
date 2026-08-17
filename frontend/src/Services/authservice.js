@@ -40,9 +40,12 @@ const authService = {
     return res.data
   },
 
-  // ثبت یا به‌روزرسانی مخاطب اضطراری
-  saveEmergencyContact: async data => {
-    const res = await api.post('/accounts/emergency-contacts/', data)
+  // بار اول ایجاد و در دفعات بعد ویرایش همان مخاطب
+  saveEmergencyContact: async (data, contactId = null) => {
+    const res = contactId
+      ? await api.put(`/accounts/emergency-contacts/${contactId}/`, data)
+      : await api.post('/accounts/emergency-contacts/', data)
+
     return res.data
   },
 

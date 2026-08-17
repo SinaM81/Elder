@@ -6,6 +6,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
+from accounts.services import is_gds_test, mark_user_activity
+
 from .models import (
     PsychologicalTest,
     Question,
@@ -127,6 +129,9 @@ class SubmitTestView(APIView):
         test_result.save(
             update_fields=['total_score']
         )
+
+        if is_gds_test(test):
+            mark_user_activity(request.user, 'gds')
 
         result_serializer = TestResultDetailSerializer(
             test_result,

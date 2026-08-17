@@ -14,7 +14,6 @@ from .views import (
     EmergencyContactListCreateView,
     EmergencyContactDetailView,
     UserActivityStatusView,
-    MarkActivityDoneView
 )
 
 
@@ -53,7 +52,15 @@ urlpatterns = [
         EmergencyContactDetailView.as_view(),
         name='emergency-detail',
     ),
-    path('activity-status/', UserActivityStatusView.as_view(), name='activity-status'),
-    path('activity/mark-done/', MarkActivityDoneView.as_view(), name='mark-activity-done'),
-
+    path(
+        'activity/status/',
+        UserActivityStatusView.as_view(),
+        name='activity-status',
+    ),
+    # Legacy alias; keep temporarily for older clients.
+    path(
+        'activity-status/',
+        UserActivityStatusView.as_view(),
+        name='legacy-activity-status',
+    ),
 ]

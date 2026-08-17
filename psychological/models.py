@@ -170,6 +170,11 @@ class TestResult(models.Model):
             min_score__lte=self.total_score,
             max_score__gte=self.total_score
         ).first()
+
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None:
+            kwargs['update_fields'] = set(update_fields) | {'interpretation'}
+
         super().save(*args, **kwargs)
 
 

@@ -1,43 +1,70 @@
-# accounts/services.py
-
 from datetime import timedelta
 from django.utils import timezone
 
+from .models import UserEngagementStatus
+
+
+ACTIVITY_FIELDS = {
+    'mood': 'mood_logged_at',
+    'article': 'article_read_at',
+    'game': 'game_played_at',
+    'gds': 'gds_completed_at',
+}
+
+
 def is_same_local_day(dt, now=None):
-    """بررسی اینکه آیا زمان ورودی مربوط به امروز است یا خیر"""
     if not dt:
         return False
+
     now = now or timezone.localtime()
     return timezone.localtime(dt).date() == now.date()
 
+
 def is_in_current_week_persian(dt, now=None):
     """
-    بررسی اینکه آیا زمان ورودی در هفته جاری (شنبه تا جمعه) قرار دارد.
-    در پایتون Monday=0, Sunday=6 است. برای ایران شنبه=5 است.
+    هفته جاری ایرانی: شنبه تا جمعه
     """
     if not dt:
         return False
-    
+
     now = now or timezone.localtime()
     local_dt = timezone.localtime(dt)
-    
-    # پیدا کردن شنبه همین هفته
-    # weekday() -> 0:Mon, 1:Tue, 2:Wed, 3:Thu, 4:Fri, 5:Sat, 6:Sun
-    # ما می‌خواهیم بدانیم چند روز از آخرین شنبه گذشته است
+
     days_since_saturday = (now.weekday() - 5) % 7
     start_of_week = (now - timedelta(days=days_since_saturday)).replace(
-        hour=0, minute=0, second=0, microsecond=0
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0,
     )
-    
     end_of_week = start_of_week + timedelta(days=7)
-    
+
     return start_of_week <= local_dt < end_of_week
 
+
+def mark_user_activity(user, activity_type, completed_at=None):
+    """
+    Persist a successful user activity and return the updated status object.
+    """
+    field_name = ACTIVITY_FIELDS.get(activity_type)
+    if field_name is None:
+        raise ValueError(f'Unsupported activity type: {activity_type}')
+
+    status_obj, _ = UserEngagementStatus.objects.get_or_create(user=user)
+    setattr(status_obj, field_name, completed_at or timezone.now())
+    status_obj.save(update_fields=[field_name, 'updated_at'])
+    return status_obj
+
+
+def is_gds_test(test):
+    normalized_slug = test.slug.strip().lower().replace('_', '-')
+    return normalized_slug in {'gds', 'gds-test'}
+
+
 def calculate_engagement_status(status_obj):
-    """خروجی نهایی برای نمایش در فرانت‌ایند"""
     now = timezone.localtime()
-    
-    items = [
+
+    activities = [
         {
             'key': 'mood',
             'title': 'ثبت حال روزانه',
@@ -63,11 +90,16 @@ def calculate_engagement_status(status_obj):
             'reset_cycle': 'weekly',
         },
     ]
-    
-    completed_count = sum(1 for item in items if item['done'])
-    
+
+    completed_count = sum(1 for item in activities if item['done'])
+    total_count = len(activities)
+    percentage = int((completed_count / total_count) * 100) if total_count else 0
+
     return {
         'completed_count': completed_count,
-        'total_count': len(items),
-        'items': items,
+        'total_count': total_count,
+        'percentage': percentage,
+        'activities': activities,
+        # Backward-compatible alias for clients that still use "items".
+        'items': activities,
     }

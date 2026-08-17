@@ -3,6 +3,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 
+from accounts.services import mark_user_activity
+
 from .models import GameScore,Game2048BestScore
 from .serializers import GameScoreCreateSerializer, GameScoreListSerializer,Game2048ScoreSubmitSerializer, Game2048LeaderboardSerializer
 
@@ -18,6 +20,7 @@ class Submit2048ScoreView(APIView):
 
         serializer.is_valid(raise_exception=True)
         score = serializer.save()
+        mark_user_activity(request.user, 'game')
 
         response_serializer = GameScoreListSerializer(score)
 
@@ -76,6 +79,8 @@ class Game2048ScoreView(APIView):
             best_score.score = score
             best_score.max_tile = max_tile
             best_score.save(update_fields=['score', 'max_tile', 'updated_at'])
+
+        mark_user_activity(request.user, 'game')
 
         return Response({
             'score': best_score.score,

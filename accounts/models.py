@@ -73,6 +73,17 @@ class HealthProfile(models.Model):
         ('nursing', 'سرای سالمندان'),
     ]
 
+    BLOOD_TYPE_CHOICES = [
+        ('A+', 'A+'),
+        ('A-', 'A-'),
+        ('B+', 'B+'),
+        ('B-', 'B-'),
+        ('AB+', 'AB+'),
+        ('AB-', 'AB-'),
+        ('O+', 'O+'),
+        ('O-', 'O-'),
+    ]
+
     user = models.OneToOneField(
         CustomUser,
         on_delete=models.CASCADE,
@@ -98,6 +109,12 @@ class HealthProfile(models.Model):
         choices=LIVING_CHOICES,
         blank=True,
         verbose_name='وضعیت زندگی'
+    )
+    blood_type = models.CharField(
+        max_length=3,
+        choices=BLOOD_TYPE_CHOICES,
+        blank=True,
+        verbose_name='گروه خونی'
     )
 
     # ── وضعیت سلامتی ──
@@ -128,6 +145,18 @@ class HealthProfile(models.Model):
     other_conditions = models.TextField(
         blank=True,
         verbose_name='سایر بیماری‌ها'
+    )
+    allergies = models.TextField(
+        blank=True,
+        verbose_name='حساسیت‌های دارویی یا غذایی'
+    )
+    chronic_diseases = models.TextField(
+        blank=True,
+        verbose_name='بیماری‌های زمینه‌ای'
+    )
+    special_conditions = models.TextField(
+        blank=True,
+        verbose_name='مراقبت‌ها و شرایط ویژه'
     )
 
     # ── ترجیحات ──
@@ -184,6 +213,7 @@ class EmergencyContact(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.get_relation_display()}'
+
 
 class UserEngagementStatus(models.Model):
     """

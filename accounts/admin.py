@@ -84,7 +84,13 @@ class HealthProfileAdmin(admin.ModelAdmin):
             'fields': ('user',)
         }),
         ('اطلاعات پایه', {
-            'fields': ('age', 'gender', 'education', 'living_status')
+            'fields': (
+                'age',
+                'gender',
+                'education',
+                'living_status',
+                'blood_type',
+            )
         }),
         ('وضعیت سلامت', {
             'fields': (
@@ -95,6 +101,9 @@ class HealthProfileAdmin(admin.ModelAdmin):
                 'has_diabetes',
                 'has_heart_disease',
                 'other_conditions',
+                'allergies',
+                'chronic_diseases',
+                'special_conditions',
             )
         }),
         ('تنظیمات نمایش', {

@@ -1,29 +1,73 @@
 import { useState, useEffect } from 'react'
 import authService from '../Services/authservice'
 
+const EMPTY_HEALTH_DATA = {
+  id: null,
+  age: '',
+  gender: '',
+  education: '',
+  living_status: '',
+  blood_type: '',
+  allergies: '',
+  chronic_diseases: '',
+  special_conditions: '',
+  has_alzheimer: false,
+  has_mobility_issues: false,
+  has_vision_issues: false,
+  has_hearing_issues: false,
+  has_diabetes: false,
+  has_heart_disease: false,
+  other_conditions: '',
+  preferred_font_size: 'large',
+}
+
+const EMPTY_EMERGENCY_DATA = {
+  id: null,
+  name: '',
+  relation: '',
+  relation_display: '',
+  phone: '',
+}
+
+const EDUCATION_LABELS = {
+  none: 'بی‌سواد',
+  elementary: 'ابتدایی',
+  middle: 'راهنمایی',
+  high: 'دبیرستان',
+  diploma: 'دیپلم',
+  bachelor: 'لیسانس',
+  master: 'فوق لیسانس',
+  phd: 'دکتری',
+}
+
+const LIVING_LABELS = {
+  alone: 'تنها',
+  spouse: 'با همسر',
+  children: 'با فرزندان',
+  nursing: 'سرای سالمندان',
+}
+
+const HEALTH_CONDITION_OPTIONS = [
+  ['has_alzheimer', 'آلزایمر'],
+  ['has_mobility_issues', 'محدودیت حرکتی'],
+  ['has_vision_issues', 'مشکل بینایی'],
+  ['has_hearing_issues', 'مشکل شنوایی'],
+  ['has_diabetes', 'دیابت'],
+  ['has_heart_disease', 'بیماری قلبی'],
+]
+
 export default function Profile() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
 
   // وضعیت‌های اطلاعات سلامت
-  const [healthData, setHealthData] = useState({
-    age: '',
-    gender: '',
-    blood_type: '',
-    allergies: '',
-    chronic_diseases: '',
-    special_conditions: '',
-  })
+  const [healthData, setHealthData] = useState(EMPTY_HEALTH_DATA)
 
   const [isEditingHealth, setIsEditingHealth] = useState(false)
 
   // وضعیت‌های مخاطب اضطراری
-  const [emergencyData, setEmergencyData] = useState({
-    name: '',
-    relation: '',
-    phone: '',
-  })
+  const [emergencyData, setEmergencyData] = useState(EMPTY_EMERGENCY_DATA)
   const [isEditingEmergency, setIsEditingEmergency] = useState(false)
 
   // لود اولیه اطلاعات از بک‌اند
@@ -34,13 +78,19 @@ export default function Profile() {
         const response = await authService.getProfileDetails()
 
         if (response.health_profile) {
-          setHealthData(response.health_profile)
+          setHealthData({
+            ...EMPTY_HEALTH_DATA,
+            ...response.health_profile,
+          })
         } else {
           setIsEditingHealth(true) // اگر نداشت، فرم از اول باز باشد
         }
 
         if (response.emergency_contact) {
-          setEmergencyData(response.emergency_contact)
+          setEmergencyData({
+            ...EMPTY_EMERGENCY_DATA,
+            ...response.emergency_contact,
+          })
         } else {
           setIsEditingEmergency(true) // اگر نداشت، فرم باز باشد
         }
@@ -61,11 +111,20 @@ export default function Profile() {
     setError('')
     setSuccessMsg('')
     try {
-      await authService.saveHealthProfile(healthData)
+      const savedHealthProfile = await authService.saveHealthProfile(healthData)
+      setHealthData({
+        ...EMPTY_HEALTH_DATA,
+        ...savedHealthProfile,
+      })
       setSuccessMsg('اطلاعات سلامت با موفقیت ذخیره شد.')
       setIsEditingHealth(false)
     } catch (err) {
       console.error('Health profile save error:', err.response?.status, err.response?.data || err)
+      setError(
+        err.response?.data
+          ? JSON.stringify(err.response.data)
+          : 'خطا در ذخیره اطلاعات سلامت.'
+      )
     }
   }
 
@@ -87,7 +146,14 @@ export default function Profile() {
     }
 
     try {
-      await authService.saveEmergencyContact(payload)
+      const savedEmergencyContact = await authService.saveEmergencyContact(
+        payload,
+        emergencyData.id
+      )
+      setEmergencyData({
+        ...EMPTY_EMERGENCY_DATA,
+        ...savedEmergencyContact,
+      })
       setSuccessMsg('اطلاعات مخاطب اضطراری با موفقیت ذخیره شد.')
       setIsEditingEmergency(false)
     } catch (err) {
@@ -153,7 +219,8 @@ export default function Profile() {
 
                   <input
                     type="number"
-                    min="0"
+                    required
+                    min="1"
                     max="120"
                     value={healthData.age}
                     onChange={e =>
@@ -171,6 +238,7 @@ export default function Profile() {
                   <label className="text-sm font-semibold text-gray-700">جنسیت</label>
 
                   <select
+                    required
                     value={healthData.gender}
                     onChange={e =>
                       setHealthData({
@@ -182,12 +250,68 @@ export default function Profile() {
                   >
                     <option value="">انتخاب کنید</option>
 
-                    {/* اگر در مدل Django مقدارها M و F هستند */}
                     <option value="M">مرد</option>
                     <option value="F">زن</option>
+                  </select>
+                </div>
+              </div>
 
-                    {/* اگر مدل گزینه دیگری برای سایر دارد، مقدارش را مطابق مدل بگذار */}
-                    {/* <option value="O">سایر</option> */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-[var(--color-text)] mb-2">
+                    تحصیلات
+                  </label>
+                  <select
+                    value={healthData.education}
+                    onChange={e => setHealthData({ ...healthData, education: e.target.value })}
+                    className="w-full border border-[var(--color-border)] rounded-xl p-3 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] transition-all"
+                  >
+                    <option value="">ثبت نشده</option>
+                    {Object.entries(EDUCATION_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-[var(--color-text)] mb-2">
+                    وضعیت زندگی
+                  </label>
+                  <select
+                    value={healthData.living_status}
+                    onChange={e =>
+                      setHealthData({ ...healthData, living_status: e.target.value })
+                    }
+                    className="w-full border border-[var(--color-border)] rounded-xl p-3 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] transition-all"
+                  >
+                    <option value="">ثبت نشده</option>
+                    {Object.entries(LIVING_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-[var(--color-text)] mb-2">
+                    اندازه نوشته
+                  </label>
+                  <select
+                    value={healthData.preferred_font_size}
+                    onChange={e =>
+                      setHealthData({
+                        ...healthData,
+                        preferred_font_size: e.target.value,
+                      })
+                    }
+                    className="w-full border border-[var(--color-border)] rounded-xl p-3 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] transition-all"
+                  >
+                    <option value="normal">عادی</option>
+                    <option value="large">بزرگ</option>
+                    <option value="xlarge">خیلی بزرگ</option>
                   </select>
                 </div>
               </div>
@@ -239,6 +363,47 @@ export default function Profile() {
                 />
               </div>
 
+              <fieldset>
+                <legend className="block text-sm font-bold text-[var(--color-text)] mb-3">
+                  وضعیت‌های شناخته‌شده سلامت
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {HEALTH_CONDITION_OPTIONS.map(([field, label]) => (
+                    <label
+                      key={field}
+                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={Boolean(healthData[field])}
+                        onChange={e =>
+                          setHealthData({
+                            ...healthData,
+                            [field]: e.target.checked,
+                          })
+                        }
+                        className="h-5 w-5 rounded border-gray-300 text-blue-600"
+                      />
+                      <span className="text-sm font-semibold text-gray-700">{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div>
+                <label className="block text-sm font-bold text-[var(--color-text)] mb-2">
+                  سایر بیماری‌ها
+                </label>
+                <textarea
+                  rows="2"
+                  value={healthData.other_conditions}
+                  onChange={e =>
+                    setHealthData({ ...healthData, other_conditions: e.target.value })
+                  }
+                  className="w-full border border-[var(--color-border)] rounded-xl p-3 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] transition-all"
+                />
+              </div>
+
               <div>
                 <label className="block text-sm font-bold text-[var(--color-text)] mb-2">
                   توضیحات و مراقبت‌های ویژه
@@ -255,7 +420,7 @@ export default function Profile() {
               </div>
 
               <div className="flex gap-2 justify-end pt-2">
-                {healthData.blood_type || healthData.allergies || healthData.chronic_diseases ? (
+                {healthData.id ? (
                   <button
                     type="button"
                     onClick={() => setIsEditingHealth(false)}
@@ -272,6 +437,34 @@ export default function Profile() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-gray-50 rounded-xl p-4">
               <div>
+                <span className="text-[var(--color-text-light)]">سن:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {healthData.age || 'ثبت نشده'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[var(--color-text-light)]">جنسیت:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {healthData.gender === 'M'
+                    ? 'مرد'
+                    : healthData.gender === 'F'
+                      ? 'زن'
+                      : 'ثبت نشده'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[var(--color-text-light)]">تحصیلات:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {EDUCATION_LABELS[healthData.education] || 'ثبت نشده'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[var(--color-text-light)]">وضعیت زندگی:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {LIVING_LABELS[healthData.living_status] || 'ثبت نشده'}
+                </span>
+              </div>
+              <div>
                 <span className="text-[var(--color-text-light)]">گروه خونی:</span>
                 <span className="font-bold text-[var(--color-text)] mr-2">
                   {healthData.blood_type || 'ثبت نشده'}
@@ -287,6 +480,20 @@ export default function Profile() {
                 <span className="text-[var(--color-text-light)]">بیماری‌های زمینه‌ای:</span>
                 <span className="font-bold text-[var(--color-text)] mr-2">
                   {healthData.chronic_diseases || 'ندارد / ثبت نشده'}
+                </span>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-[var(--color-text-light)]">وضعیت‌های سلامت:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {HEALTH_CONDITION_OPTIONS.filter(([field]) => healthData[field])
+                    .map(([, label]) => label)
+                    .join('، ') || 'موردی ثبت نشده'}
+                </span>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-[var(--color-text-light)]">سایر بیماری‌ها:</span>
+                <span className="font-bold text-[var(--color-text)] mr-2">
+                  {healthData.other_conditions || 'موردی ثبت نشده'}
                 </span>
               </div>
               <div className="sm:col-span-2">
@@ -393,7 +600,7 @@ export default function Profile() {
               <div>
                 <span className="text-[var(--color-text-light)]">نسبت:</span>
                 <span className="font-bold text-[var(--color-text)] mr-2">
-                  {emergencyData.relationship || 'ثبت نشده'}
+                  {emergencyData.relation_display || 'ثبت نشده'}
                 </span>
               </div>
               <div>

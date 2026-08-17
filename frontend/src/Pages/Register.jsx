@@ -38,8 +38,8 @@ export default function Register() {
       return
     }
 
-    if (formData.password.length < 6) {
-      setError('رمز عبور باید حداقل ۶ کاراکتر باشد.')
+    if (formData.password.length < 8) {
+      setError('رمز عبور باید حداقل ۸ کاراکتر باشد.')
       return
     }
 
@@ -143,6 +143,9 @@ export default function Register() {
               value={formData.password}
               onChange={handleChange}
               placeholder="حداقل ۸ کاراکتر"
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
               className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>
@@ -157,6 +160,9 @@ export default function Register() {
               value={formData.password_confirm}
               onChange={handleChange}
               placeholder="رمز عبور را دوباره وارد کنید"
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
               className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>

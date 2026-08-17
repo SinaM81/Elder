@@ -1,9 +1,7 @@
-# accounts/views.py
-from django.utils import timezone
-
 from rest_framework import status, generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 
@@ -29,6 +27,8 @@ class RegisterView(APIView):
     ثبت‌نام کاربر جدید + دریافت توکن JWT
     """
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_register'
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -60,6 +60,8 @@ class LoginView(APIView):
     ورود با شماره تماس و رمز عبور + دریافت توکن JWT
     """
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_login'
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -218,20 +220,15 @@ class EmergencyContactDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return EmergencyContact.objects.filter(user=self.request.user)
 
+
 class CurrentUserView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        user = request.user
+        serializer = CurrentUserSerializer(request.user)
+        return Response(serializer.data)
 
-        return Response({
-            'id': user.id,
-            'phone': user.phone,
-            'display_name': user.display_name,
-            'has_health_profile': hasattr(user, 'health_profile'),
-            'has_emergency_contact': hasattr(user, 'emergency_contact'),
-        })
-        
+
 class ProfileDetailsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -244,7 +241,9 @@ class ProfileDetailsView(APIView):
         except HealthProfile.DoesNotExist:
             health_data = None
 
-        emergency_contacts = EmergencyContact.objects.filter(user=user)
+        emergency_contacts = EmergencyContact.objects.filter(
+            user=user
+        ).order_by('id')
         emergency_data = EmergencyContactSerializer(
             emergency_contacts,
             many=True
@@ -260,6 +259,8 @@ class ProfileDetailsView(APIView):
             'emergency_contacts': emergency_data,
             'emergency_contact': emergency_data[0] if emergency_data else None,
         })
+
+
 class UserActivityStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -272,52 +273,5 @@ class UserActivityStatusView(APIView):
 
         return Response(
             data,
-            status=status.HTTP_200_OK,
-        )
-
-
-class MarkActivityDoneView(APIView):
-    """
-    ثبت دستی انجام یک فعالیت توسط کاربر
-    """
-    permission_classes = [IsAuthenticated]
-
-    ACTIVITY_FIELDS = {
-        'mood': 'mood_logged_at',
-        'article': 'article_read_at',
-        'game': 'game_played_at',
-        'gds': 'gds_completed_at',
-    }
-
-    def post(self, request):
-        activity_type = request.data.get('activity_type')
-        field_name = self.ACTIVITY_FIELDS.get(activity_type)
-
-        if field_name is None:
-            return Response(
-                {
-                    'error': 'نوع فعالیت نامعتبر است',
-                    'valid_activities': list(self.ACTIVITY_FIELDS.keys()),
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        status_obj, _ = UserEngagementStatus.objects.get_or_create(
-            user=request.user
-        )
-
-        setattr(status_obj, field_name, timezone.now())
-
-        status_obj.save(
-            update_fields=[
-                field_name,
-                'updated_at',
-            ]
-        )
-
-        new_status = calculate_engagement_status(status_obj)
-
-        return Response(
-            new_status,
             status=status.HTTP_200_OK,
         )

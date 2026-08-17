@@ -2,6 +2,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.services import mark_user_activity
+
 from .models import MoodEntry, Activity, ThoughtRecord, WeeklySummary
 
 class ActivitySerializer(serializers.ModelSerializer):
@@ -106,6 +108,9 @@ class MoodEntryCreateSerializer(serializers.ModelSerializer):
             is_default=True,
         )
         mood_entry.activities.set(activities)
+
+        if entry_date == timezone.localdate():
+            mark_user_activity(user, 'mood')
 
         self.was_created = created
 
