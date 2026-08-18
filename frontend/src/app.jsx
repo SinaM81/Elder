@@ -13,6 +13,7 @@ import ArticleDetail from './Pages/ArticleDetail'
 import TestDetail from './Pages/TestDetail'
 import TestResult from './Pages/TestResult'
 import Game2048 from './Pages/Game2048'
+import Leaderboard from './Pages/Leaderboard'
 import Profile from './Pages/Profile'
 
 export default function App() {
@@ -93,6 +94,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Game2048 />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/leaderboard"
+          element={
+            <ProtectedRoute>
+              <Leaderboard />
             </ProtectedRoute>
           }
         />

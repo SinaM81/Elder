@@ -197,14 +197,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
         'OPTIONS': {
-            'min_length': int(os.getenv('AUTH_PASSWORD_MIN_LENGTH', '8')),
+            'min_length': int(os.getenv('AUTH_PASSWORD_MIN_LENGTH', '6')),
         },
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
 

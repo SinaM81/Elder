@@ -208,26 +208,27 @@ class RegistrationAndLoginSecurityTests(APITestCase):
             CustomUser.objects.filter(phone='09120000007').exists()
         )
 
-    def test_registration_rejects_entirely_numeric_password(self):
+    def test_registration_accepts_simple_numeric_password(self):
         response = self.client.post(
             '/api/accounts/register/',
             self.registration_payload(
-                password='123456789012',
-                password_confirm='123456789012',
+                password='246813',
+                password_confirm='246813',
             ),
             format='json',
             REMOTE_ADDR='10.10.0.2',
         )
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('password', response.data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        user = CustomUser.objects.get(phone='09120000007')
+        self.assertTrue(user.check_password('246813'))
 
     def test_registration_rejects_short_password(self):
         response = self.client.post(
             '/api/accounts/register/',
             self.registration_payload(
-                password='A7!shor',
-                password_confirm='A7!shor',
+                password='A7!sh',
+                password_confirm='A7!sh',
             ),
             format='json',
             REMOTE_ADDR='10.10.0.3',

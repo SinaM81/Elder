@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link, useLocation } from 'react-router-dom'
-import { Mail, Phone } from 'lucide-react'
+import {
+  Activity,
+  ClipboardCheck,
+  Gamepad2,
+  House,
+  Mail,
+  MoreHorizontal,
+  X,
+} from 'lucide-react'
 import authService from '../Services/authservice'
 
 const NAV_ITEMS = [
@@ -26,13 +34,17 @@ const NAV_ITEMS = [
     title: 'بازی‌ها',
     path: '/games',
   },
+  {
+    title: 'جدول امتیازات',
+    path: '/leaderboard',
+  },
 ]
 
 export default function Layout({ children }) {
   return (
     <div dir="rtl" className="font-vazir min-h-screen bg-[var(--color-background)] flex flex-col">
       <Header />
-      <main className="flex-1 min-h-[calc(100vh-160px)]">{children}</main>
+      <main className="flex-1 min-h-[calc(100vh-160px)] pb-20 lg:pb-0">{children}</main>
       <Footer />
     </div>
   )
@@ -101,7 +113,7 @@ function Header() {
   }
 
   return (
-    <header className="bg-white/95 backdrop-blur border-b border-[var(--color-border)] sticky top-0 z-50 shadow-sm">
+    <header className="bg-white/95 border-b border-[var(--color-border)] sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-20 md:h-24 flex items-center justify-between gap-4">
           <Link
@@ -161,113 +173,140 @@ function Header() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen(previous => !previous)}
-            className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[var(--color-border)] text-[var(--color-text)] bg-white hover:bg-gray-50 active:scale-95 transition-all duration-200"
-            aria-label={isMenuOpen ? 'بستن منو' : 'باز کردن منو'}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            <span className="relative w-6 h-5 flex flex-col justify-between">
-              <span
-                className={`block h-0.5 w-6 rounded-full bg-[var(--color-text)] transition-all duration-300 ${
-                  isMenuOpen ? 'translate-y-[9px] rotate-45' : ''
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-6 rounded-full bg-[var(--color-text)] transition-all duration-300 ${
-                  isMenuOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-6 rounded-full bg-[var(--color-text)] transition-all duration-300 ${
-                  isMenuOpen ? '-translate-y-[9px] -rotate-45' : ''
-                }`}
-              />
-            </span>
-          </button>
         </div>
 
         <div
           id="mobile-navigation"
-          className={`lg:hidden grid transition-all duration-300 ease-in-out ${
-            isMenuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          className={`lg:hidden fixed inset-x-3 bottom-20 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-2xl transition-all duration-300 ease-in-out ${
+            isMenuOpen
+              ? 'pointer-events-auto translate-y-0 opacity-100'
+              : 'pointer-events-none translate-y-4 opacity-0'
           }`}
         >
-          <div className="overflow-hidden">
-            <div
-              className={`border-t border-[var(--color-border)] py-4 transition-all duration-300 ease-in-out ${
-                isMenuOpen ? 'translate-y-0 scale-100' : '-translate-y-3 scale-[0.98]'
-              }`}
+          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+            <span className="text-base font-bold text-[var(--color-text)]">سایر بخش‌ها</span>
+            <button
+              type="button"
+              onClick={closeMenu}
+              className="rounded-lg p-2 text-[var(--color-text-light)] hover:bg-gray-100"
+              aria-label="بستن منوی بیشتر"
             >
-              <nav aria-label="منوی موبایل">
-                <ul className="space-y-2">
-                  {visibleNavItems.map((item, index) => (
-                    <li
-                      key={item.path}
-                      className={`transition-all duration-300 ease-out ${
-                        isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
-                      }`}
-                      style={{
-                        transitionDelay: isMenuOpen ? `${index * 60}ms` : '0ms',
-                      }}
-                    >
-                      <Link
-                        to={item.path}
-                        onClick={closeMenu}
-                        className={`flex items-center justify-between rounded-xl px-4 py-3 text-base sm:text-lg font-medium transition-all duration-200 ${
-                          isActive(item)
-                            ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] shadow-sm'
-                            : 'text-[var(--color-text)] hover:bg-gray-50'
-                        }`}
-                      >
-                        <span>{item.title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
-              <div
-                className={`mt-4 pt-4 border-t border-[var(--color-border)] transition-all duration-300 ease-out ${
-                  isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
-                }`}
-                style={{
-                  transitionDelay: isMenuOpen ? `${NAV_ITEMS.length * 60}ms` : '0ms',
-                }}
+          <nav className="pt-3" aria-label="سایر بخش‌های سایت">
+            <ul className="space-y-2">
+              {visibleNavItems
+                .filter(item => !['/', '/mood', '/tests', '/games'].includes(item.path))
+                .map(item => (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      onClick={closeMenu}
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium ${
+                        isActive(item)
+                          ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)]'
+                          : 'text-[var(--color-text)] hover:bg-gray-50'
+                      }`}
+                    >
+                      <span>{item.title}</span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+
+          <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+            {isUserLoading ? (
+              <div className="h-12 w-full rounded-xl bg-gray-100 animate-pulse" />
+            ) : user ? (
+              <Link
+                to="/profile"
+                onClick={closeMenu}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] px-4 py-3 text-base font-bold text-[var(--color-text)] hover:bg-gray-50"
               >
-                {isUserLoading ? (
-                  <div className="h-14 w-full rounded-xl bg-gray-100 animate-pulse" />
-                ) : user ? (
-                  <Link
-                    to="/profile"
-                    onClick={closeMenu}
-                    className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-base sm:text-lg font-bold text-[var(--color-text)] hover:bg-gray-50 transition-colors"
-                  >
-                    <span className="truncate">{user.display_name || user.phone}</span>
-                    {isProfileIncomplete && (
-                      <span className="shrink-0 rounded-full bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
-                        ناقص
-                      </span>
-                    )}
-                  </Link>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={closeMenu}
-                    className="btn btn-primary w-full py-3.5 text-base sm:text-lg rounded-xl flex items-center justify-center transition-transform duration-200 active:scale-95"
-                  >
-                    ورود / ثبت‌نام
-                  </Link>
+                <span className="truncate">{user.display_name || user.phone}</span>
+                {isProfileIncomplete && (
+                  <span className="shrink-0 rounded-full bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
+                    ناقص
+                  </span>
                 )}
-              </div>
-            </div>
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                onClick={closeMenu}
+                className="btn btn-primary flex w-full items-center justify-center rounded-xl py-3 text-base"
+              >
+                ورود / ثبت‌نام
+              </Link>
+            )}
           </div>
         </div>
+
+        <MobileBottomNav
+          isMenuOpen={isMenuOpen}
+          onMoreClick={() => setIsMenuOpen(previous => !previous)}
+          isActive={isActive}
+        />
       </div>
     </header>
   )
+}
+
+function MobileBottomNav({ isMenuOpen, onMoreClick, isActive }) {
+  const items = [
+    { title: 'خانه', path: '/', Icon: House, exact: true },
+    { title: 'بازی‌ها', path: '/games', Icon: Gamepad2 },
+    { title: 'حال روز', path: '/mood', Icon: Activity },
+    { title: 'تست‌ها', path: '/tests', Icon: ClipboardCheck },
+  ]
+
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border)] bg-white/95 px-2 pt-2 shadow-[0_-4px_18px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      aria-label="منوی پایین موبایل"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+        {items.map(({ title, path, Icon, exact }) => (
+          <Link
+            key={path}
+            to={path}
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold transition-colors ${
+              isActive({ path, exact })
+                ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)]'
+                : 'text-[var(--color-text-light)] hover:bg-gray-50'
+            }`}
+          >
+            <Icon className="h-5 w-5" strokeWidth={2.2} />
+            <span>{title}</span>
+          </Link>
+        ))}
+        <button
+          type="button"
+          onClick={onMoreClick}
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold transition-colors ${
+            isMenuOpen
+              ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)]'
+              : 'text-[var(--color-text-light)] hover:bg-gray-50'
+          }`}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+        >
+          <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />
+          <span>بیشتر</span>
+        </button>
+      </div>
+    </nav>
+  )
+}
+
+MobileBottomNav.propTypes = {
+  isMenuOpen: PropTypes.bool.isRequired,
+  onMoreClick: PropTypes.func.isRequired,
+  isActive: PropTypes.func.isRequired,
 }
 
 function Footer() {

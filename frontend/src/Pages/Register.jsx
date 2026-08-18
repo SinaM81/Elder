@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import authService from '../Services/authservice'
 
 export default function Register() {
@@ -14,6 +15,8 @@ export default function Register() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false)
 
   const handleChange = e => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -38,8 +41,8 @@ export default function Register() {
       return
     }
 
-    if (formData.password.length < 8) {
-      setError('رمز عبور باید حداقل ۸ کاراکتر باشد.')
+    if (formData.password.length < 6) {
+      setError('رمز عبور باید حداقل ۶ کاراکتر باشد.')
       return
     }
 
@@ -137,34 +140,56 @@ export default function Register() {
             <label className="block text-lg font-bold text-[var(--color-text)] mb-1">
               رمز عبور
             </label>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="حداقل ۸ کاراکتر"
-              minLength={8}
-              maxLength={128}
-              autoComplete="new-password"
-              className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="حداقل ۶ کاراکتر"
+                minLength={6}
+                maxLength={128}
+                autoComplete="new-password"
+                className="w-full px-4 py-3 pl-14 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(value => !value)}
+                className="absolute left-3 top-1/2 -translate-y-1/2 p-2 text-[var(--color-text-light)] hover:text-[var(--color-primary)]"
+                aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
+                title={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
+              >
+                {showPassword ? <EyeOff size={24} /> : <Eye size={24} />}
+              </button>
+            </div>
           </div>
 
           <div>
             <label className="block text-lg font-bold text-[var(--color-text)] mb-1">
               تکرار رمز عبور
             </label>
-            <input
-              type="password"
-              name="password_confirm"
-              value={formData.password_confirm}
-              onChange={handleChange}
-              placeholder="رمز عبور را دوباره وارد کنید"
-              minLength={8}
-              maxLength={128}
-              autoComplete="new-password"
-              className="w-full px-4 py-3 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPasswordConfirm ? 'text' : 'password'}
+                name="password_confirm"
+                value={formData.password_confirm}
+                onChange={handleChange}
+                placeholder="رمز عبور را دوباره وارد کنید"
+                minLength={6}
+                maxLength={128}
+                autoComplete="new-password"
+                className="w-full px-4 py-3 pl-14 border-2 border-[var(--color-border)] rounded-xl text-lg focus:border-[var(--color-primary)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswordConfirm(value => !value)}
+                className="absolute left-3 top-1/2 -translate-y-1/2 p-2 text-[var(--color-text-light)] hover:text-[var(--color-primary)]"
+                aria-label={showPasswordConfirm ? 'مخفی کردن تکرار رمز عبور' : 'نمایش تکرار رمز عبور'}
+                title={showPasswordConfirm ? 'مخفی کردن تکرار رمز عبور' : 'نمایش تکرار رمز عبور'}
+              >
+                {showPasswordConfirm ? <EyeOff size={24} /> : <Eye size={24} />}
+              </button>
+            </div>
           </div>
 
           <button

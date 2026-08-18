@@ -1,17 +1,17 @@
-import axios from 'axios'
+import api from '../Services/api'
 
-const API_URL = '/api/games/2048'
+const API_URL = '/games/2048'
 
 const game2048Service = {
   submitScore(score, maxTile) {
-    return axios.post(`${API_URL}/score/`, {
+    return api.post(`${API_URL}/score/`, {
       score,
       max_tile: maxTile,
     })
   },
 
   getLeaderboard() {
-    return axios.get(`${API_URL}/leaderboard/`)
+    return api.get(`${API_URL}/leaderboard/`)
   },
 }
 

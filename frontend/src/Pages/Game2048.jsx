@@ -26,37 +26,14 @@ const directionByKey = {
 
 function Game2048() {
   const [game, setGame] = useState(() => createInitialGameState())
+  const [scoreSaveState, setScoreSaveState] = useState({
+    status: 'idle',
+    message: '',
+  })
   const gameRef = useRef(game)
   const moveTimerRef = useRef(null)
   const touchStart = useRef({ x: 0, y: 0 })
-  const scoreSyncTimerRef = useRef(null)
-  const lastSyncedScoreRef = useRef(0)
-  useEffect(() => {
-    if (!game.score || game.score <= lastSyncedScoreRef.current) {
-      return
-    }
-
-    if (scoreSyncTimerRef.current) {
-      clearTimeout(scoreSyncTimerRef.current)
-    }
-
-    scoreSyncTimerRef.current = setTimeout(async () => {
-      try {
-        const maxTile = getMaxTile(game.board)
-
-        await game2048Service.submitScore(game.score, maxTile)
-        lastSyncedScoreRef.current = game.score
-      } catch (error) {
-        console.error('Score sync error:', error)
-      }
-    }, 600)
-
-    return () => {
-      if (scoreSyncTimerRef.current) {
-        clearTimeout(scoreSyncTimerRef.current)
-      }
-    }
-  }, [game.score, game.board])
+  const savedScoreRef = useRef(null)
 
   useEffect(() => {
     gameRef.current = game
@@ -69,17 +46,37 @@ function Game2048() {
       }
     }
   }, [])
-  // در Game2048.jsx
+  const saveScore = useCallback(async currentGame => {
+    if (!currentGame.score || currentGame.isMoving) {
+      return
+    }
+
+    const maxTile = getMaxTile(currentGame.board)
+    const scoreKey = `${currentGame.score}-${maxTile}`
+
+    if (savedScoreRef.current === scoreKey) {
+      return
+    }
+
+    setScoreSaveState({ status: 'saving', message: 'در حال ذخیره امتیاز...' })
+
+    try {
+      await game2048Service.submitScore(currentGame.score, maxTile)
+      savedScoreRef.current = scoreKey
+      setScoreSaveState({ status: 'saved', message: 'امتیاز شما ذخیره شد.' })
+    } catch {
+      setScoreSaveState({
+        status: 'error',
+        message: 'ذخیره امتیاز انجام نشد. دوباره تلاش کنید.',
+      })
+    }
+  }, [])
+
   useEffect(() => {
     if (game.isGameOver) {
-      // ارسال امتیاز به بک‌اند
-      fetch('/api/score/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ score: game.score }),
-      }).catch(console.error)
+      saveScore(game)
     }
-  }, [game.isGameOver, game.score])
+  }, [game, saveScore])
 
   const resetGame = useCallback(() => {
     if (moveTimerRef.current) {
@@ -87,6 +84,8 @@ function Game2048() {
     }
 
     setGame(createInitialGameState())
+    savedScoreRef.current = null
+    setScoreSaveState({ status: 'idle', message: '' })
   }, [])
 
   const handleMove = useCallback(direction => {
@@ -194,6 +193,27 @@ function Game2048() {
           <div className="text-xs font-bold">امتیاز</div>
           <div className="text-xl font-black">{game.score}</div>
         </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => saveScore(game)}
+          disabled={!game.score || game.isMoving || scoreSaveState.status === 'saving'}
+          className="flex-1 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {scoreSaveState.status === 'saving' ? 'در حال ذخیره...' : 'ذخیره امتیاز'}
+        </button>
+        {scoreSaveState.message && (
+          <p
+            className={`text-xs font-bold ${
+              scoreSaveState.status === 'error' ? 'text-red-600' : 'text-emerald-700'
+            }`}
+            role="status"
+          >
+            {scoreSaveState.message}
+          </p>
+        )}
       </div>
 
       <div

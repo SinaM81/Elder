@@ -92,11 +92,15 @@ class Game2048LeaderboardView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        scores = Game2048BestScore.objects.select_related('user').order_by(
+        scores = list(Game2048BestScore.objects.select_related('user').order_by(
             '-score',
             '-max_tile',
             'updated_at',
-        )[:20]
+            'user_id',
+        )[:20])
+
+        for rank, score in enumerate(scores, start=1):
+            score.rank = rank
 
         serializer = Game2048LeaderboardSerializer(scores, many=True)
         return Response(serializer.data)

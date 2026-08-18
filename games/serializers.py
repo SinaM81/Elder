@@ -124,12 +124,13 @@ class Game2048ScoreSubmitSerializer(serializers.Serializer):
 
 
 class Game2048LeaderboardSerializer(serializers.ModelSerializer):
+    rank = serializers.IntegerField(read_only=True)
     phone = serializers.SerializerMethodField()
     display_name = serializers.CharField(source='user.display_name', read_only=True)
 
     class Meta:
         model = Game2048BestScore
-        fields = ['phone', 'display_name', 'score', 'max_tile', 'updated_at']
+        fields = ['rank', 'phone', 'display_name', 'score', 'max_tile', 'updated_at']
 
     def get_phone(self, obj):
         phone = obj.user.phone
