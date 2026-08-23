@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   BrainCircuit,
@@ -127,19 +128,27 @@ export default function Tests() {
             </p>
           </div>
 
-          {!loading && !error && tests.length > 0 && (
-            <span
-              className="
-                inline-flex w-fit items-center gap-2 rounded-full
-                border border-[var(--color-border)] bg-white
-                px-3 py-1.5 text-sm font-medium
-                text-[var(--color-text-light)] sm:text-base
-              "
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/tests/results"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100 sm:text-base"
             >
-              <ClipboardList className="h-4 w-4" aria-hidden="true" />
-              {new Intl.NumberFormat('fa-IR').format(tests.length)} تست
-            </span>
-          )}
+              مشاهده نتایج من
+            </Link>
+            {!loading && !error && tests.length > 0 && (
+              <span
+                className="
+                  inline-flex w-fit items-center gap-2 rounded-full
+                  border border-[var(--color-border)] bg-white
+                  px-3 py-1.5 text-sm font-medium
+                  text-[var(--color-text-light)] sm:text-base
+                "
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                {new Intl.NumberFormat('fa-IR').format(tests.length)} تست
+              </span>
+            )}
+          </div>
         </div>
 
         {/* وضعیت بارگذاری */}

@@ -28,7 +28,10 @@ class CategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug', 'icon', 'description', 'parent', 'children', 'articles_count']
+        fields = [
+            'id', 'name', 'slug', 'icon', 'image', 'description',
+            'parent', 'children', 'articles_count'
+        ]
 
     def get_children(self, obj):
         children = obj.children.filter(is_active=True)

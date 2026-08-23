@@ -105,8 +105,6 @@ const TestDetail = () => {
       setAnswers({})
       setStartedAt(Date.now())
     } catch (requestError) {
-      console.error('Error while fetching psychological test:', requestError)
-
       setError(getErrorMessage(requestError))
     } finally {
       setLoading(false)
@@ -194,8 +192,6 @@ const TestDetail = () => {
     try {
       setSubmitting(true)
       setSubmitError('')
-
-      console.log('PAYLOAD نهایی برای ارسال:', payload)
 
       const result = await submitTest(payload)
 

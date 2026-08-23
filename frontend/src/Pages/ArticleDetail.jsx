@@ -40,12 +40,7 @@ export default function ArticleDetail() {
           return
         }
 
-        console.error('خطا در دریافت مقاله:', error)
-
-        setError(
-          error.response?.data?.detail ||
-            'دریافت اطلاعات مقاله با خطا مواجه شد.'
-        )
+        setError(error.response?.data?.detail || 'دریافت اطلاعات مقاله با خطا مواجه شد.')
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false)
@@ -72,17 +67,11 @@ export default function ArticleDetail() {
             ? data.results
             : []
 
-        setRelatedArticles(
-          articles
-            .filter(item => item.slug !== currentSlug)
-            .slice(0, 3)
-        )
+        setRelatedArticles(articles.filter(item => item.slug !== currentSlug).slice(0, 3))
       } catch (error) {
         if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
           return
         }
-
-        console.error('خطا در دریافت مقالات مرتبط:', error)
       }
     }
 
@@ -203,8 +192,7 @@ function ArticleHeader({ article }) {
 }
 
 function ArticleMeta({ article }) {
-  const publishedDate =
-    article.published_at || article.created_at || article.updated_at
+  const publishedDate = article.published_at || article.created_at || article.updated_at
 
   return (
     <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-5 text-sm text-slate-500">
@@ -247,11 +235,7 @@ function ArticleMeta({ article }) {
 }
 
 function ArticleHeroImage({ article }) {
-  const image =
-    article.cover_image ||
-    article.image ||
-    article.thumbnail ||
-    FALLBACK_IMAGE
+  const image = article.cover_image || article.image || article.thumbnail || FALLBACK_IMAGE
 
   return (
     <div className="mt-8 overflow-hidden rounded-3xl bg-white shadow-sm">
@@ -306,11 +290,7 @@ function AuthorBox({ author }) {
             {author.full_name || author.username}
           </h2>
 
-          {author.bio && (
-            <p className="mt-3 leading-8 text-slate-600">
-              {author.bio}
-            </p>
-          )}
+          {author.bio && <p className="mt-3 leading-8 text-slate-600">{author.bio}</p>}
         </div>
       </div>
     </section>
@@ -326,9 +306,7 @@ function ArticleSidebar({ article, relatedArticles }) {
         <ArticleTags tags={article.tags} />
       )}
 
-      {relatedArticles.length > 0 && (
-        <RelatedArticles articles={relatedArticles} />
-      )}
+      {relatedArticles.length > 0 && <RelatedArticles articles={relatedArticles} />}
     </aside>
   )
 }
@@ -339,9 +317,7 @@ function ArticleInfoCard({ article }) {
       <h2 className="text-lg font-black text-slate-900">اطلاعات مقاله</h2>
 
       <div className="mt-5 space-y-4 text-sm">
-        {article.category && (
-          <InfoRow label="دسته‌بندی" value={article.category.name} />
-        )}
+        {article.category && <InfoRow label="دسته‌بندی" value={article.category.name} />}
 
         {article.reading_time && (
           <InfoRow
@@ -350,19 +326,10 @@ function ArticleInfoCard({ article }) {
           />
         )}
 
-        {typeof article.views_count === 'number' && (
-          <InfoRow
-            label="بازدید"
-            value={article.views_count.toLocaleString('fa-IR')}
-          />
-        )}
-
         {article.published_at && (
           <InfoRow
             label="انتشار"
-            value={new Intl.DateTimeFormat('fa-IR').format(
-              new Date(article.published_at)
-            )}
+            value={new Intl.DateTimeFormat('fa-IR').format(new Date(article.published_at))}
           />
         )}
       </div>
@@ -413,12 +380,7 @@ function RelatedArticles({ articles }) {
           >
             <div className="flex gap-3">
               <img
-                src={
-                  article.thumbnail ||
-                  article.cover_image ||
-                  article.image ||
-                  FALLBACK_IMAGE
-                }
+                src={article.thumbnail || article.cover_image || article.image || FALLBACK_IMAGE}
                 alt={article.title}
                 className="h-20 w-24 rounded-2xl object-cover"
               />
@@ -430,9 +392,7 @@ function RelatedArticles({ articles }) {
 
                 {article.published_at && (
                   <p className="mt-2 text-xs text-slate-400">
-                    {new Intl.DateTimeFormat('fa-IR').format(
-                      new Date(article.published_at)
-                    )}
+                    {new Intl.DateTimeFormat('fa-IR').format(new Date(article.published_at))}
                   </p>
                 )}
               </div>
@@ -473,9 +433,7 @@ function ArticleDetailError({ message }) {
       <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 text-center shadow-sm">
         <div className="text-5xl">⚠️</div>
 
-        <h1 className="mt-5 text-2xl font-black text-slate-900">
-          خطا در نمایش مقاله
-        </h1>
+        <h1 className="mt-5 text-2xl font-black text-slate-900">خطا در نمایش مقاله</h1>
 
         <p className="mt-3 leading-8 text-slate-600">{message}</p>
 
@@ -496,13 +454,9 @@ function ArticleNotFound() {
       <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 text-center shadow-sm">
         <div className="text-5xl">📭</div>
 
-        <h1 className="mt-5 text-2xl font-black text-slate-900">
-          مقاله پیدا نشد
-        </h1>
+        <h1 className="mt-5 text-2xl font-black text-slate-900">مقاله پیدا نشد</h1>
 
-        <p className="mt-3 text-slate-600">
-          مقاله‌ای با این آدرس وجود ندارد یا حذف شده است.
-        </p>
+        <p className="mt-3 text-slate-600">مقاله‌ای با این آدرس وجود ندارد یا حذف شده است.</p>
 
         <Link
           to="/articles"

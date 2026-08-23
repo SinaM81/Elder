@@ -59,8 +59,8 @@ export default function Home() {
         try {
           const userData = await authService.getCurrentUser()
           setUser(userData)
-        } catch (error) {
-          console.error('Error fetching user for home page:', error)
+        } catch {
+          // صفحه خانه بدون اطلاعات کاربر هم قابل نمایش است.
         }
       }
     }
@@ -120,9 +120,17 @@ export default function Home() {
 
         {/* Right Column: Feature Cards (8/12) */}
         <div className="space-y-6 lg:col-span-8">
-          <h3 className="border-r-4 border-emerald-500 pr-3 text-lg font-bold text-gray-800 sm:text-xl">
-            خدمات پرکاربرد
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="border-r-4 border-emerald-500 pr-3 text-lg font-bold text-gray-800 sm:text-xl">
+              خدمات پرکاربرد
+            </h3>
+            <Link
+              to="/tests/results"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 sm:text-sm"
+            >
+              نتایج تست‌های من
+            </Link>
+          </div>
           <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-lg shadow-blue-900/5 sm:rounded-3xl sm:p-5">
             <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3">
               {FEATURE_CARDS.map(card => {

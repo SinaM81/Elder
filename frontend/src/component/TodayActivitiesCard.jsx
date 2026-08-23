@@ -58,8 +58,7 @@ const TodayActivitiesCard = () => {
         total_count: response.data?.total_count ?? 4,
         activities: response.data?.activities ?? response.data?.items ?? [],
       })
-    } catch (requestError) {
-      console.error('Activity status error:', requestError)
+    } catch {
       setError('دریافت وضعیت فعالیت‌ها انجام نشد.')
     } finally {
       setLoading(false)

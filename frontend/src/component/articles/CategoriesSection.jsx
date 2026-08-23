@@ -27,8 +27,6 @@ export default function CategoriesSection() {
           return
         }
 
-        console.error('خطا در دریافت دسته‌بندی‌ها:', error)
-
         setError(error.response?.data?.detail || 'دریافت دسته‌بندی‌های مقالات با خطا مواجه شد.')
       } finally {
         if (!controller.signal.aborted) {

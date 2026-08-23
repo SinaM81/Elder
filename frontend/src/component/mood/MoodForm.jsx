@@ -3,7 +3,6 @@ import PropTypes from 'prop-types'
 import moodService from '../../Services/moodService'
 import { toJalali } from '../../utils/dateUtils'
 import {
-  Activity,
   BedDouble,
   CalendarDays,
   CloudRain,
@@ -178,9 +177,7 @@ export default function MoodForm({ onSuccess }) {
         if (isMounted) {
           setActivities(Array.isArray(data) ? data : [])
         }
-      } catch (requestError) {
-        console.error('Get activities error:', requestError)
-
+      } catch {
         if (isMounted) {
           setActivities([])
         }
@@ -251,20 +248,11 @@ export default function MoodForm({ onSuccess }) {
     try {
       const response = await moodService.createEntry(payload)
 
-      console.log('Mood entry created:', response.data)
-
       setFormData(getInitialFormData())
       setStep(1)
 
       await Promise.resolve(onSuccess(response.data))
     } catch (requestError) {
-      console.error('Mood registration error:', {
-        status: requestError.response?.status,
-        data: requestError.response?.data,
-        payload,
-        message: requestError.message,
-      })
-
       if (requestError.response?.status === 500) {
         setError(
           'خطای داخلی سرور رخ داد. احتمالاً برای این تاریخ قبلاً حال ثبت شده یا تنظیمات مدل و Serializer مشکل دارد.'

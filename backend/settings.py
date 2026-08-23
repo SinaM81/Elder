@@ -154,6 +154,24 @@ CSRF_TRUSTED_ORIGINS = env_list(
 CORS_ALLOW_CREDENTIALS = False
 
 
+CACHE_BACKEND = os.getenv(
+    'DJANGO_CACHE_BACKEND',
+    'django.core.cache.backends.locmem.LocMemCache' if DEBUG
+    else 'django.core.cache.backends.filebased.FileBasedCache',
+)
+CACHE_LOCATION = os.getenv(
+    'DJANGO_CACHE_LOCATION',
+    'elder-local-cache' if DEBUG else str(BASE_DIR / '.cache'),
+)
+CACHES = {
+    'default': {
+        'BACKEND': CACHE_BACKEND,
+        'LOCATION': CACHE_LOCATION,
+        'TIMEOUT': 300,
+    }
+}
+
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',

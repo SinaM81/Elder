@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 const DEFAULT_ICON = '📚'
 
 export default function CategoryCard({ category }) {
-  const { name, slug, icon, description, articles_count, article_count } = category
+  const { name, slug, icon, image, description, articles_count, article_count } = category
 
   const articlesCount = articles_count ?? article_count ?? 0
 
@@ -22,7 +22,15 @@ export default function CategoryCard({ category }) {
         focus:outline-none focus:ring-2 focus:ring-blue-500
         focus:ring-offset-2
       "
-    >
+      >
+        {image && (
+          <img
+            src={image}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-10 transition duration-300 group-hover:scale-105 group-hover:opacity-15"
+          />
+        )}
       {/* دایره تزئینی پس‌زمینه */}
       <div
         aria-hidden="true"

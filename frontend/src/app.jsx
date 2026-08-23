@@ -12,6 +12,7 @@ import ArticleCategory from './Pages/ArticleCategory'
 import ArticleDetail from './Pages/ArticleDetail'
 import TestDetail from './Pages/TestDetail'
 import TestResult from './Pages/TestResult'
+import TestResults from './Pages/TestResults'
 import Game2048 from './Pages/Game2048'
 import Leaderboard from './Pages/Leaderboard'
 import Profile from './Pages/Profile'
@@ -94,6 +95,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Game2048 />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tests/results"
+          element={
+            <ProtectedRoute>
+              <TestResults />
             </ProtectedRoute>
           }
         />

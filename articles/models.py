@@ -49,6 +49,12 @@ class Category(models.Model):
         verbose_name='آیکون',
         help_text='نام آیکون React'
     )
+    image = models.ImageField(
+        upload_to='articles/categories/',
+        blank=True,
+        null=True,
+        verbose_name='تصویر دسته‌بندی'
+    )
     description = models.TextField(blank=True, verbose_name='توضیحات')
     parent = models.ForeignKey(
         'self',

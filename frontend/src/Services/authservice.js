@@ -56,8 +56,8 @@ const authService = {
       if (refresh) {
         await api.post('/accounts/logout/', { refresh })
       }
-    } catch (error) {
-      console.error('Logout error:', error)
+    } catch {
+      // خروج محلی در هر شرایطی انجام می‌شود.
     } finally {
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')

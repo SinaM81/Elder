@@ -108,8 +108,6 @@ export default function ArticleCategory() {
           return
         }
 
-        console.error('خطا در دریافت مقالات دسته‌بندی:', error)
-
         setError(
           error.response?.data?.detail ||
             'دریافت مقالات این دسته‌بندی با خطا مواجه شد.'

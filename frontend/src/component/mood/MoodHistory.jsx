@@ -73,9 +73,7 @@ export default function MoodHistory() {
         const data = response.data
         setEntries(Array.isArray(data) ? data : (data?.results ?? []))
       })
-      .catch(error => {
-        console.error('خطا در دریافت تاریخچه حال:', error)
-
+      .catch(() => {
         if (isMounted) {
           setEntries([])
         }
@@ -99,8 +97,7 @@ export default function MoodHistory() {
     try {
       const response = await moodService.getEntry(entryId)
       setSelectedEntry(response.data)
-    } catch (error) {
-      console.error('خطا در دریافت جزئیات:', error)
+    } catch {
       setDetailError('دریافت جزئیات ثبت با خطا مواجه شد.')
     } finally {
       setDetailLoading(false)

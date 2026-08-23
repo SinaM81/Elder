@@ -8,6 +8,7 @@ venv/
 *.sqlite3
 staticfiles/
 media/
+.cache/
 
 # Node / React
 node_modules/

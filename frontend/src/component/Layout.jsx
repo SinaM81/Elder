@@ -8,6 +8,7 @@ import {
   House,
   Mail,
   MoreHorizontal,
+  UserRound,
   X,
 } from 'lucide-react'
 import authService from '../Services/authservice'
@@ -43,6 +44,7 @@ const NAV_ITEMS = [
 export default function Layout({ children }) {
   return (
     <div dir="rtl" className="font-vazir min-h-screen bg-[var(--color-background)] flex flex-col">
+      <ScrollToTop />
       <Header />
       <main className="flex-1 min-h-[calc(100vh-160px)] pb-20 lg:pb-0">{children}</main>
       <Footer />
@@ -119,18 +121,51 @@ function Header() {
           <Link
             to="/"
             onClick={closeMenu}
-            className="flex items-center gap-3 min-w-0"
+            className="flex items-center gap-2 sm:gap-3 min-w-0"
             aria-label="صفحه اصلی"
           >
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-bold text-[var(--color-text)] truncate">
-                سامانه سلامت
-              </h1>
-              <p className="text-xs sm:text-sm text-[var(--color-text-light)] truncate">
-                همراه شما
-              </p>
-            </div>
+            <img
+              src={`${process.env.PUBLIC_URL}/logo-site.png`}
+              alt="Prove Mind"
+              className="h-10 w-10 sm:h-12 sm:w-12 object-contain shrink-0"
+            />
+
+            <span className="text-base sm:text-xl font-bold text-[var(--color-text)] truncate">
+              Prove Mind
+            </span>
           </Link>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            {isUserLoading ? (
+              <div className="h-11 w-11 animate-pulse rounded-xl bg-gray-100" />
+            ) : user ? (
+              <Link
+                to="/profile"
+                onClick={closeMenu}
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-primary)] shadow-sm transition hover:bg-[var(--color-primary-light)] active:scale-95"
+                aria-label={`مشاهده پروفایل ${user.display_name || 'کاربر'}`}
+                title="پروفایل کاربر"
+              >
+                <UserRound className="h-5 w-5" strokeWidth={2.2} />
+                {isProfileIncomplete && (
+                  <span
+                    className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-red-500"
+                    aria-label="پروفایل ناقص است"
+                  />
+                )}
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                onClick={closeMenu}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text)] shadow-sm transition hover:bg-gray-50 active:scale-95"
+                aria-label="ورود یا ثبت‌نام"
+                title="ورود یا ثبت‌نام"
+              >
+                <UserRound className="h-5 w-5" strokeWidth={2.2} />
+              </Link>
+            )}
+          </div>
 
           <nav className="hidden lg:block" aria-label="منوی اصلی">
             <ul className="flex items-center gap-2 xl:gap-4 text-base xl:text-lg">
@@ -172,7 +207,6 @@ function Header() {
               </Link>
             )}
           </div>
-
         </div>
 
         <div
@@ -253,6 +287,16 @@ function Header() {
       </div>
     </header>
   )
+}
+
+function ScrollToTop() {
+  const location = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname, location.search])
+
+  return null
 }
 
 function MobileBottomNav({ isMenuOpen, onMoreClick, isActive }) {

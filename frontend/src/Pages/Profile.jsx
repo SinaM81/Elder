@@ -94,8 +94,7 @@ export default function Profile() {
         } else {
           setIsEditingEmergency(true) // اگر نداشت، فرم باز باشد
         }
-      } catch (err) {
-        console.error('Error fetching profile details:', err)
+      } catch {
         setError('خطا در دریافت اطلاعات پروفایل. لطفا دوباره تلاش کنید.')
       } finally {
         setLoading(false)
@@ -119,7 +118,6 @@ export default function Profile() {
       setSuccessMsg('اطلاعات سلامت با موفقیت ذخیره شد.')
       setIsEditingHealth(false)
     } catch (err) {
-      console.error('Health profile save error:', err.response?.status, err.response?.data || err)
       setError(
         err.response?.data
           ? JSON.stringify(err.response.data)
@@ -157,12 +155,6 @@ export default function Profile() {
       setSuccessMsg('اطلاعات مخاطب اضطراری با موفقیت ذخیره شد.')
       setIsEditingEmergency(false)
     } catch (err) {
-      console.error(
-        'Emergency contact save error:',
-        err.response?.status,
-        err.response?.data || err
-      )
-
       setError(
         err.response?.data ? JSON.stringify(err.response.data) : 'خطا در ذخیره مخاطب اضطراری.'
       )

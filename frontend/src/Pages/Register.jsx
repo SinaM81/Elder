@@ -58,7 +58,6 @@ export default function Register() {
       await authService.register(formData)
       navigate('/login', { state: { message: 'ثبت‌نام با موفقیت انجام شد. لطفاً وارد شوید.' } })
     } catch (err) {
-      console.error('Registration error:', err.response?.data)
       if (err.response?.data) {
         const data = err.response.data
         if (typeof data === 'object') {

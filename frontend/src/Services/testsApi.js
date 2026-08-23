@@ -15,13 +15,6 @@ function normalizeListResponse(data) {
 }
 
 function getErrorMessage(error, fallbackMessage) {
-  console.error('API ERROR:', {
-    status: error.response?.status,
-    data: error.response?.data,
-    url: error.config?.url,
-    method: error.config?.method,
-  })
-
   const data = error.response?.data
 
   if (typeof data === 'string') {
@@ -66,17 +59,21 @@ export async function getTestBySlug(slug) {
   }
 }
 
+export async function getTestResults() {
+  try {
+    const response = await api.get('/psychological/results/')
+    return normalizeListResponse(response.data)
+  } catch (error) {
+    throw new Error(getErrorMessage(error, 'دریافت نتایج تست‌ها با مشکل مواجه شد.'))
+  }
+}
+
 export const submitTest = async payload => {
   try {
-    console.log('ارسال‌شده:', payload)
-
     const response = await api.post('/psychological/submit/', payload)
 
     return response.data
   } catch (error) {
-    console.log('خطای بک‌اند:', error.response?.data)
-    console.log('وضعیت:', error.response?.status)
-
     throw new Error(getErrorMessage(error, 'ثبت پاسخ‌های تست با مشکل مواجه شد.'))
   }
 }

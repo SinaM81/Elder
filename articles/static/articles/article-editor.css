@@ -1,0 +1,28 @@
+.elder-rich-editor { max-width: 1000px; }
+.elder-rich-toolbar {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 10px;
+  border: 1px solid #cfd7e3; border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: #f8fafc;
+}
+.elder-rich-toolbar button {
+  border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px;
+  background: #fff; color: #1e293b; cursor: pointer;
+}
+.elder-rich-toolbar button:hover { background: #eff6ff; border-color: #60a5fa; }
+.elder-rich-content {
+  min-height: 420px; padding: 18px; border: 1px solid #cfd7e3;
+  border-radius: 0 0 8px 8px; background: #fff; direction: rtl;
+  line-height: 2; font-size: 16px;
+}
+.elder-rich-content:focus { outline: 2px solid #60a5fa; outline-offset: -2px; }
+.elder-rich-content.is-uploading { opacity: .55; pointer-events: none; }
+.elder-rich-content img, .article-inline-image {
+  display: block; max-width: 100%; height: auto; margin: 18px auto; border-radius: 12px;
+}
+.elder-rich-content h1 { font-size: 2rem; font-weight: 800; }
+.elder-rich-content h2 { font-size: 1.5rem; font-weight: 800; }
+.elder-rich-content blockquote {
+  margin: 16px 0; padding: 10px 16px; border-right: 4px solid #2563eb;
+  background: #eff6ff;
+}
+.elder-rich-help { margin-top: 8px; color: #64748b; font-size: 12px; }
