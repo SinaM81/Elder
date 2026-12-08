@@ -1,93 +1,155 @@
-# elder
+# Prove Mind — پلتفرم سلامت و تندرستی سالمندان
 
+وب‌اپلیکیشن (PWA) جامع برای ارتقای سلامت روان، پایش خلق‌وخو، تمرینات شناختی و تغذیه سالمندان. این پروژه با **Django REST Framework** در بک‌اند و **React + Tailwind CSS** در فرانت‌اند پیاده‌سازی شده است.
 
+---
 
-## Getting started
+## امکانات و ماژول‌ها
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **احراز هویت و پروفایل سلامت (`accounts`)**:
+  - ثبت‌نام و ورود با شماره تماس و توکن JWT (با پشتیبانی از Refresh Token Rotation و Blacklist).
+  - پروفایل سلامت (سن، جنسیت، گروه خونی، بیماری‌های زمینه‌ای، حساسیت‌ها و تنظیم اندازه فونت).
+  - مدیریت مخاطبین اضطراری و پایش وضعیت فعالیت‌های کلیدی کاربر (`UserEngagementStatus`).
+- **پایش خلق‌وخو و افکار (`mood`)**:
+  - ثبت حال روزانه (نمره حال، کیفیت خواب، سطح انرژی و اضطراب)، ثبت افکار و نمایش آمار و تقویم.
+- **آزمون‌های روان‌شناسی (`psychological`)**:
+  - اجرای آزمون‌های استاندارد (از جمله GDS)، ثبت پاسخ‌ها، محاسبه امتیاز و نمایش تفسیر نتایج.
+- **بازی‌های شناختی (`games`)**:
+  - بازی ۲۰۴۸، ثبت بهترین امتیاز کاربر و جدول رده‌بندی (Leaderboard).
+- **مقالات آموزشی (`articles`)**:
+  - دسته‌بندی، برچسب‌گذاری، جستجو، مقالات ویژه و ذخیره مقالات (Bookmark).
+- **تغذیه و رژیم غذایی (`diet`)**:
+  - برنامه‌های غذایی، مقالات تغذیه و پیشنهادهای شخصی‌سازی‌شده.
+- **خاطره‌پردازی و نوستالژی (`reminiscence`)**:
+  - ثبت خاطرات شخصی و مدیریت پلی‌لیست‌ها و محتوای نوستالژیک.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## پشته فناوری (Tech Stack)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **بک‌اند**: Python، Django `6.0.7`، Django REST Framework `3.17.1`، SimpleJWT `5.5.1`، PostgreSQL / SQLite، Gunicorn
+- **فرانت‌اند**: React `19`، React Router `7`، Tailwind CSS `3`، Axios، Chart.js، Jalaali-js، Lucide React، PWA (Service Worker & Manifest)
 
+---
+
+## ساختار پروژه
+
+```text
+elder/
+├── accounts/          # احراز هویت، پروفایل سلامت، مخاطبین اضطراری و وضعیت فعالیت
+├── articles/          # مقالات، دسته‌بندی‌ها، نویسندگان و بوکمارک
+├── backend/           # تنظیمات اصلی جنگو (settings, urls, wsgi, asgi)
+├── diet/              # برنامه‌ها و مقالات تغذیه
+├── games/             # بازی ۲۰۴۸ و جدول رده‌بندی
+├── mood/              # ثبت حال روزانه، افکار و آمار خلقی
+├── psychological/     # آزمون‌های روان‌شناسی و نتایج
+├── reminiscence/      # خاطرات شخصی و محتوای نوستالژیک
+├── frontend/          # اپلیکیشن React (PWA)
+│   ├── public/
+│   └── src/
+│       ├── component/ # کامپوننت‌های مشترک و محافظت از مسیرها
+│       ├── Pages/     # صفحات اصلی برنامه
+│       ├── Services/  # لایه ارتباط با API و مدیریت JWT
+│       └── utils/     # توابع کمکی (تاریخ شمسی، منطق ۲۰۴۸ و ...)
+├── .env.example       # نمونه متغیرهای محیطی بک‌اند
+├── requirements.txt   # وابستگی‌های پایتون
+└── manage.py
 ```
-cd existing_repo
-git remote add origin https://gitlab.chabokan.net/Sina.mahi/elder.git
-git branch -M main
-git push -uf origin main
+
+---
+
+## پیش‌نیازها
+
+- Python 3.12+
+- Node.js 18+ و npm
+- PostgreSQL (اختیاری — برای توسعه محلی می‌توانید از SQLite استفاده کنید)
+
+---
+
+## راه‌اندازی در محیط توسعه (Development)
+
+### ۱. راه‌اندازی بک‌اند (Django)
+
+```bash
+# ساخت و فعال‌سازی محیط مجازی
+python -m venv venv
+# در ویندوز (PowerShell):
+.\venv\Scripts\Activate.ps1
+# در لینوکس/مک:
+# source venv/bin/activate
+
+# نصب وابستگی‌ها
+pip install -r requirements.txt
+
+# اجرای مایگریشن‌ها
+python manage.py migrate
+
+# ساخت کاربر ادمین (اختیاری)
+python manage.py createsuperuser
+
+# اجرای سرور توسعه
+python manage.py runserver
 ```
 
-## Integrate with your tools
+> به صورت پیش‌فرض در حالت `DJANGO_DEBUG=true`، دیتابیس روی SQLite (`db.sqlite3`) تنظیم شده است.
 
-- [ ] [Set up project integrations](https://gitlab.chabokan.net/Sina.mahi/elder/-/settings/integrations)
+### ۲. راه‌اندازی فرانت‌اند (React)
 
-## Collaborate with your team
+```bash
+cd frontend
+npm install
+npm start
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+اپلیکیشن فرانت‌اند روی `http://localhost:3000` اجرا می‌شود و برای ارتباط با بک‌اند از مسیر `/api` (یا مقدار `REACT_APP_API_URL`) استفاده می‌کند.
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## متغیرهای محیطی (Environment Variables)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+برای تنظیمات محیط پروداکشن یا سفارشی‌سازی، فایل `.env.example` در ریشه پروژه و `frontend/.env.example` را بررسی کنید:
 
-***
+- **بک‌اند (`.env.example`)**:
+  - `DJANGO_SECRET_KEY`: کلید مخفی جنگو (در حالت `DJANGO_DEBUG=false` الزامی و حداقل ۵۰ کاراکتر).
+  - `DJANGO_DEBUG`: مقدار `true` برای توسعه و `false` برای پروداکشن.
+  - `DJANGO_ALLOWED_HOSTS`، `DJANGO_CORS_ALLOWED_ORIGINS`، `DJANGO_CSRF_TRUSTED_ORIGINS`: دامنه‌های مجاز.
+  - `DJANGO_DATABASE_ENGINE`: مقدار `sqlite` یا `postgresql` همراه با `POSTGRES_DB`، `POSTGRES_USER`، `POSTGRES_PASSWORD`، `POSTGRES_HOST`، `POSTGRES_PORT`.
+  - `JWT_ACCESS_MINUTES`، `JWT_REFRESH_DAYS`: طول عمر توکن‌های JWT.
+  - `AUTH_LOGIN_THROTTLE_RATE`، `AUTH_REGISTER_THROTTLE_RATE`: محدودیت نرخ درخواست ورود و ثبت‌نام.
+- **فرانت‌اند (`frontend/.env.example`)**:
+  - `REACT_APP_API_URL`: در صورت هم‌دامنه بودن فرانت و بک‌اند خالی بگذارید تا از `/api` استفاده شود؛ در غیر این صورت آدرس کامل API را وارد کنید.
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## تست و بررسی کیفیت کد
 
-## Suggestions for a good README
+### تست‌های بک‌اند
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### بررسی کد و بیلد فرانت‌اند
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## مسیرهای اصلی API
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+تمامی اندپوینت‌ها زیر پیشوند `/api/` قرار دارند:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| ماژول | مسیر پایه | توضیح |
+| :--- | :--- | :--- |
+| احراز هویت و پروفایل | `/api/accounts/` | ثبت‌نام، ورود، خروج، رفرش توکن، پروفایل سلامت، مخاطبین اضطراری |
+| حالات روحی | `/api/mood/` | ثبت حال، آمار، تقویم، ثبت افکار، خلاصه هفتگی |
+| آزمون‌های روان‌شناسی | `/api/psychological/` | لیست آزمون‌ها، ثبت پاسخ و مشاهده نتایج |
+| بازی‌ها | `/api/games/` | ثبت امتیاز ۲۰۴۸ و جدول رده‌بندی |
+| مقالات | `/api/articles/` | لیست مقالات، دسته‌بندی‌ها، نویسندگان، بوکمارک‌ها |
+| تغذیه | `/api/diet/` | برنامه‌های غذایی، مقالات تغذیه و بوکمارک‌ها |
+| خاطره‌پردازی | `/api/reminiscence/` | خاطرات شخصی، پلی‌لیست‌ها و محتوای نوستالژیک |
+| پنل مدیریت | `/admin/` | پنل ادمین جنگو |
